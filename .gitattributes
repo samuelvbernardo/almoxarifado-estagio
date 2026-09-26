@@ -1,0 +1,2 @@
+# Quebra de linha no padrão Linux: scripts criados no Windows quebram dentro do container sem isso.
+* text=auto eol=lf

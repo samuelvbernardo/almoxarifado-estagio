@@ -1,0 +1,61 @@
+import pytest
+from rest_framework.test import APIClient
+
+from accounts.models import Profile, User
+
+PASSWORD = "senha-de-teste-123"
+
+
+@pytest.fixture
+def user(db):
+    return User.objects.create_user(email="almox@teste.local", password=PASSWORD, name="Almoxarife", profile=Profile.STOREKEEPER)
+
+
+def login(client, password=PASSWORD):
+    return client.post("/api/v1/auth/login/", {"email": "ALMOX@teste.local", "password": password}, format="json")
+
+
+def test_login_grava_os_tokens_em_cookie_httponly(user):  # RF01
+    client = APIClient()
+
+    response = login(client)
+
+    assert response.status_code == 200
+    assert response.cookies["access"]["httponly"]
+    assert response.cookies["refresh"]["httponly"]
+    assert client.get("/api/v1/auth/me/").data["email"] == "almox@teste.local"
+
+
+def test_bloqueia_login_depois_de_5_senhas_erradas(user):  # RNF12
+    client = APIClient()
+    for _ in range(5):
+        assert login(client, "senha-errada").status_code == 400
+
+    response = login(client)  # agora com a senha certa
+
+    assert response.status_code == 429
+    assert "Tente de novo às" in response.data["message"]
+
+
+def test_com_cookie_exige_csrf_e_troca_a_senha(user):
+    client = APIClient(enforce_csrf_checks=True)
+    login(client)
+    data = {"current_password": PASSWORD, "new_password": "nova-senha-forte-456"}
+
+    assert client.post("/api/v1/auth/password/", data, format="json").status_code == 403
+
+    client.credentials(HTTP_X_CSRFTOKEN=client.cookies["csrftoken"].value)
+    assert client.post("/api/v1/auth/password/", data, format="json").status_code == 204
+    user.refresh_from_db()
+    assert user.check_password("nova-senha-forte-456")
+
+
+def test_logout_invalida_o_refresh(user):
+    client = APIClient()
+    login(client)
+    refresh = client.cookies["refresh"].value
+
+    assert client.post("/api/v1/auth/logout/").status_code == 204
+
+    client.cookies["refresh"] = refresh
+    assert client.post("/api/v1/auth/refresh/").status_code == 403
