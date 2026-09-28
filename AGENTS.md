@@ -8,7 +8,7 @@ Requisitos (RFs, RNs, RNFs): [documento de requisitos](https://claude.ai/code/ar
 ## Regras que não podem ser quebradas
 
 1. **Saldo e custo médio só mudam pelo núcleo de estoque** (`apps/movements/services.py`), numa `transaction.atomic()` com o material travado por `select_for_update()`. Nenhuma outra parte do código altera `Material.balance` (saldo) ou `Material.average_cost` (custo médio) (RN01, RN02).
-2. **Movimentação, entrada, requisição e entrega nunca são apagadas nem editadas pela API** (RN03). O viewset delas não expõe `destroy` nem `update`.
+2. **Movimentação, entrada e saída nunca são apagadas nem editadas pela API** (RN03). O viewset delas não expõe `destroy` nem `update`.
 3. **Todo endpoint declara `permission_classes`** com `HasProfile(...)`. Esconder botão no front não é permissão (RNF07).
 4. **Código em inglês; texto que o usuário vê em português, dentro de `_()`** (`from django.utils.translation import gettext_lazy as _`). Sem arquivos `.po`.
 5. **Mudou a API → rode `npm run types`** no front e faça commit do `src/types/api.ts`. A diferença nesse arquivo mostra no PR o que mudou na API.
@@ -30,13 +30,12 @@ backend/
 │   │   ├── exceptions.py    formato único de erro
 │   │   ├── permissions.py   HasProfile
 │   │   └── viewsets.py      SoftDeleteModelViewSet
-│   ├── users/           User, Profile, login (JWT em cookie)
-│   ├── sectors/         Sector
+│   ├── users/           User, Profile (Administrador e Almoxarife), login (JWT em cookie)
+│   ├── sectors/         Sector (destino das saídas)
 │   ├── materials/       Category (o exemplo) e Material
 │   ├── suppliers/       Supplier
-│   ├── movements/       StockMovement, StockEntry e o núcleo de estoque (services.py)
-│   ├── stock/           consultas e relatórios de estoque (selectors.py)
-│   └── requisitions/    Requisition, RequisitionItem, Delivery
+│   ├── movements/       StockMovement, StockEntry, StockExit e o núcleo de estoque (services.py)
+│   └── stock/           consultas e relatórios de estoque (selectors.py)
 └── requirements/        base.txt, development.txt (+ testes), production.txt (+ gunicorn)
 ```
 
@@ -52,7 +51,7 @@ Os apps já existem. Os que ainda não têm código trazem, no topo de cada arqu
 | `selectors.py` | Leitura complexa (relatórios) |
 | `tests/test_<assunto>.py` | pytest. A fixture `client_as(Profile.STOREKEEPER)` devolve um cliente já logado (`client.user` é o usuário) |
 
-Onde fica cada validação: **serializer** confere o formato, **service** confere a regra que depende da situação atual (saldo, status, setor do gestor) e o **banco** garante o que nunca pode quebrar. Cadastro simples não tem service.
+Onde fica cada validação: **serializer** confere o formato, **service** confere a regra que depende da situação atual (saldo, custo médio) e o **banco** garante o que nunca pode quebrar. Cadastro simples não tem service.
 
 | Tema | Como é |
 |---|---|
@@ -60,8 +59,8 @@ Onde fica cada validação: **serializer** confere o formato, **service** confer
 | Auditoria (RN05) | `created_by`, `updated_by`, `created_at` e `updated_at` vêm do `BaseModel`; o `SoftDeleteModelViewSet` preenche. Em services, preencha com o `user` recebido |
 | Erros | Todo erro sai como `{"message": "...", "fields": {"campo": ["..."]}}`. O que o usuário não pode ver some do `get_queryset` (vira 404) |
 | Paginação | Automática: 20 por página, `?page=2`. Resposta `{count, next, previous, results}` |
-| Permissão | `permission_classes = [HasProfile(Profile.ADMIN, Profile.STOREKEEPER, read_all=True)]`. `read_all` libera GET para qualquer usuário logado. Filtro por setor no `get_queryset` |
-| Labels | O front lê o nome dos campos pelo `OPTIONS` do endpoint (vem do `verbose_name`). Para mostrar o texto de uma escolha numa resposta: `status_display = serializers.CharField(source="get_status_display", read_only=True)` |
+| Permissão | `HasProfile(Profile.ADMIN)` no que é só do administrador (cadastro de usuários); `HasProfile(Profile.ADMIN, Profile.STOREKEEPER)` no resto |
+| Labels | O front lê o nome dos campos pelo `OPTIONS` do endpoint (vem do `verbose_name`). Para mostrar o texto de uma escolha numa resposta: `reason_display = serializers.CharField(source="get_reason_display", read_only=True)` |
 | Números e datas | Quantidade `DecimalField(max_digits=12, decimal_places=3)`, dinheiro `(12, 2)`, custo médio `(14, 4)`. Decimais chegam ao front como texto. Fuso America/Sao_Paulo |
 | URLs | `/api/v1/<recurso>/` com barra no fim. Swagger em `/api/docs/` |
 | Imports | Sempre pelo caminho completo: `from apps.core.permissions import HasProfile`, `from apps.users.models import Profile` |
@@ -102,15 +101,13 @@ frontend/src/
 
 | Requisito | Código | App |
 |---|---|---|
-| Usuário; perfis Administrador, Almoxarife, Gestor, Solicitante | `User`; `Profile.ADMIN`, `STOREKEEPER`, `MANAGER`, `REQUESTER` | users |
-| Setor | `Sector` | sectors |
+| Usuário; perfis Administrador, Almoxarife | `User`; `Profile.ADMIN`, `STOREKEEPER` | users |
+| Setor (destino da saída) | `Sector` | sectors |
 | Categoria, Material | `Category`, `Material` | materials |
 | Fornecedor | `Supplier` | suppliers |
-| Movimentação, Entrada | `StockMovement`, `StockEntry` | movements |
+| Movimentação, Entrada, Saída | `StockMovement`, `StockEntry`, `StockExit` | movements |
 | Motivos de ajuste: saldo inicial, diferença de contagem, perda, avaria, doação, outro | `INITIAL_BALANCE`, `COUNT_DIFFERENCE`, `LOSS`, `DAMAGE`, `DONATION`, `OTHER` | movements |
 | Consulta de saldo, estoque mínimo, relatórios de consumo e posição | selectors | stock |
-| Requisição, Item da requisição, Entrega | `Requisition`, `RequisitionItem`, `Delivery` | requisitions |
-| Status: Pendente, Aprovada, Recusada, Cancelada, Atendida em parte, Atendida | `PENDING`, `APPROVED`, `REJECTED`, `CANCELED`, `PARTIAL`, `FULFILLED` | requisitions |
 
 ## Git
 

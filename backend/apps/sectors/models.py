@@ -1,4 +1,4 @@
-"""Setores e secretarias (RF03). A hierarquia secretaria > unidade (RN18) entra no cartão do RF03."""
+"""Setores (RF03): o destino das saídas de material. Lista simples, sem hierarquia."""
 
 from django.db import models
 from django.utils.translation import gettext_lazy as _

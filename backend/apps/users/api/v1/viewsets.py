@@ -20,7 +20,7 @@ from apps.users.authentication import ACCESS_COOKIE, REFRESH_COOKIE, REFRESH_COO
 
 from .serializers import LoginSerializer, MeSerializer, PasswordSerializer
 
-MAX_LOGIN_ATTEMPTS = 5  # RNF12
+MAX_LOGIN_ATTEMPTS = 5  # RNF10
 LOGIN_LOCK = timedelta(minutes=15)
 
 

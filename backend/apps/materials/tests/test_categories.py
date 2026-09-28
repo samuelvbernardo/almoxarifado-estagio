@@ -1,3 +1,5 @@
+from rest_framework.test import APIClient
+
 from apps.materials.models import Category
 from apps.users.models import Profile
 
@@ -13,11 +15,8 @@ def test_almoxarife_cadastra_e_fica_registrado_quem_criou(client_as):
     assert Category.objects.get().created_by == client.user
 
 
-def test_solicitante_lista_mas_nao_cadastra(client_as):  # RNF07
-    client = client_as(Profile.REQUESTER)
-
-    assert client.get(URL).status_code == 200
-    assert client.post(URL, {"name": "Limpeza"}, format="json").status_code == 403
+def test_sem_login_nao_acessa():  # RNF07
+    assert APIClient().get(URL).status_code == 401
 
 
 def test_excluir_inativa_e_reativar_volta(client_as):  # RN05

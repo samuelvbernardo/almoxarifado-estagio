@@ -26,7 +26,7 @@ def test_login_grava_os_tokens_em_cookie_httponly(user):  # RF01
     assert client.get("/api/v1/auth/me/").data["email"] == "almox@teste.local"
 
 
-def test_bloqueia_login_depois_de_5_senhas_erradas(user):  # RNF12
+def test_bloqueia_login_depois_de_5_senhas_erradas(user):  # RNF10
     client = APIClient()
     for _ in range(5):
         assert login(client, "senha-errada").status_code == 400

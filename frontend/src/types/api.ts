@@ -213,8 +213,6 @@ export interface components {
             /** Perfil */
             profile: components["schemas"]["ProfileEnum"];
             readonly profile_display: string;
-            /** Setor */
-            sector?: number | null;
         };
         PaginatedCategoryList: {
             /** @example 123 */
@@ -244,11 +242,9 @@ export interface components {
         /**
          * @description * `ADMIN` - Administrador
          *     * `STOREKEEPER` - Almoxarife
-         *     * `MANAGER` - Gestor de setor
-         *     * `REQUESTER` - Solicitante
          * @enum {string}
          */
-        ProfileEnum: "ADMIN" | "STOREKEEPER" | "MANAGER" | "REQUESTER";
+        ProfileEnum: "ADMIN" | "STOREKEEPER";
     };
     responses: never;
     parameters: never;

@@ -29,7 +29,6 @@ INSTALLED_APPS = [
     "apps.suppliers",
     "apps.stock",
     "apps.movements",
-    "apps.requisitions",
 ]
 
 MIDDLEWARE = [
@@ -52,7 +51,7 @@ DATABASES = {
         "PORT": os.environ.get("POSTGRES_PORT", "5432"),
     }
 }
-# Cache no banco: o bloqueio de login (RNF12) vale para todos os processos do servidor.
+# Cache no banco: o bloqueio de login (RNF10) vale para todos os processos do servidor.
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "cache"}}
 
 AUTH_USER_MODEL = "users.User"

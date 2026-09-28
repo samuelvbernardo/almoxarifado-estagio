@@ -11,6 +11,6 @@ from .serializers import CategorySerializer
 class CategoryViewSet(SoftDeleteModelViewSet):
     queryset = Category.objects.all()
     serializer_class = CategorySerializer
-    permission_classes = [HasProfile(Profile.ADMIN, Profile.STOREKEEPER, read_all=True)]
+    permission_classes = [HasProfile(Profile.ADMIN, Profile.STOREKEEPER)]
     filter_backends = [SearchFilter]
     search_fields = ["name"]

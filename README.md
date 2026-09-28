@@ -1,6 +1,6 @@
 # Almoxarifado
 
-Sistema web do almoxarifado central: cadastros, entradas, requisições dos setores, atendimento e saldo.
+Sistema web de controle de estoque do almoxarifado central: cadastros, entradas, saídas para os setores, ajustes, saldo e relatórios.
 
 - Requisitos do MVP: [documento de requisitos](https://claude.ai/code/artifact/a4765610-85a8-4d34-bc4a-841c9b19b269)
 - Convenções do projeto (leia antes do primeiro cartão): [AGENTS.md](AGENTS.md)
@@ -14,7 +14,7 @@ almoxarifado/
 │   └── frontend/         .env.example → copie para .env.local
 ├── backend/              Django + DRF
 │   ├── config/           settings/ (base, development, production), urls, router/ (versões da API), wsgi, asgi
-│   ├── apps/             um app por domínio: core, users, sectors, materials, suppliers, stock, movements, requisitions
+│   ├── apps/             um app por domínio: core, users, sectors, materials, suppliers, stock, movements
 │   ├── requirements/     base.txt, development.txt, production.txt
 │   └── Dockerfile
 ├── frontend/             Next.js + TypeScript
@@ -43,8 +43,6 @@ Abra http://localhost:3000. Usuários de teste (senha `senha-dev-123`):
 |---|---|
 | admin@dev.local | Administrador |
 | almoxarife@dev.local | Almoxarife |
-| gestor@dev.local | Gestor de setor |
-| solicitante@dev.local | Solicitante |
 
 Documentação da API (Swagger): http://localhost:3000/api/docs/
 
@@ -63,4 +61,4 @@ A hospedagem ainda não foi definida. O que já está pronto:
 - `config/settings/production.py` e as imagens Docker de produção (`backend/Dockerfile` com gunicorn, `frontend/Dockerfile` com o build standalone);
 - `envs/*/.env.production`: são criados no servidor, com os valores reais, e nunca vão para o Git.
 
-HTTPS (RNF11) e backup são configurados na hospedagem.
+HTTPS (RNF09) e backup são configurados na hospedagem.

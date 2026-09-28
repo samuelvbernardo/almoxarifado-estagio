@@ -1,16 +1,13 @@
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.db import models
-from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import SoftDeleteModel
-from apps.sectors.models import Sector
+
 
 class Profile(models.TextChoices):
     ADMIN = "ADMIN", _("Administrador")
     STOREKEEPER = "STOREKEEPER", _("Almoxarife")
-    MANAGER = "MANAGER", _("Gestor de setor")
-    REQUESTER = "REQUESTER", _("Solicitante")
 
 
 class UserManager(BaseUserManager):
@@ -29,14 +26,6 @@ class User(AbstractBaseUser, SoftDeleteModel):
     email = models.EmailField(_("E-mail"), unique=True)
     name = models.CharField(_("Nome"), max_length=150)
     profile = models.CharField(_("Perfil"), max_length=20, choices=Profile.choices)
-    sector = models.ForeignKey(
-        Sector,
-        verbose_name=_("Setor"),
-        null=True,
-        blank=True,
-        on_delete=models.PROTECT,
-        related_name="users",
-    )
 
     objects = UserManager()
 
@@ -48,14 +37,6 @@ class User(AbstractBaseUser, SoftDeleteModel):
         verbose_name = _("Usuário")
         verbose_name_plural = _("Usuários")
         ordering = ["name"]
-        constraints = [
-            # Solicitante e gestor têm setor; almoxarife e administrador, não.
-            models.CheckConstraint(
-                condition=Q(profile__in=[Profile.MANAGER, Profile.REQUESTER], sector__isnull=False)
-                | Q(profile__in=[Profile.ADMIN, Profile.STOREKEEPER], sector__isnull=True),
-                name="user_sector_matches_profile",
-            ),
-        ]
 
     def save(self, *args, **kwargs):
         self.email = self.email.lower()
