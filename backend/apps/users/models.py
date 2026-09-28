@@ -2,7 +2,8 @@ from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
-from apps.core.models import ActiveManager, SoftDeleteModel
+from apps.core.managers import ActiveManager
+from apps.core.models import SoftDeleteModel
 
 
 class Profile(models.TextChoices):

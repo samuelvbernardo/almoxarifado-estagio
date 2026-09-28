@@ -2,6 +2,8 @@ from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from .managers import ActiveManager
+
 
 class BaseModel(models.Model):
     """Todo modelo herda daqui: guarda quem criou, quem alterou por último e quando (RN05)."""
@@ -27,13 +29,6 @@ class BaseModel(models.Model):
 
     class Meta:
         abstract = True
-
-
-class ActiveManager(models.Manager):
-    """Manager padrão dos cadastros: devolve só os ativos."""
-
-    def get_queryset(self):
-        return super().get_queryset().filter(is_active=True)
 
 
 class SoftDeleteModel(BaseModel):

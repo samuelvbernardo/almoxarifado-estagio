@@ -26,7 +26,8 @@ backend/
 │   ├── urls.py, wsgi.py, asgi.py
 ├── apps/
 │   ├── core/            o que todo app usa, sem regra de negócio
-│   │   ├── models.py        BaseModel, SoftDeleteModel (esconde inativos)
+│   │   ├── managers.py      ActiveManager (esconde os inativos)
+│   │   ├── models.py        BaseModel, SoftDeleteModel
 │   │   ├── exceptions.py    formato único de erro
 │   │   ├── permissions.py   HasProfile
 │   │   ├── serializers.py   SoftDeleteModelSerializer
