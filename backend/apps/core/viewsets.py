@@ -6,15 +6,13 @@ from rest_framework.response import Response
 class SoftDeleteModelViewSet(viewsets.ModelViewSet):
     """CRUD de cadastro (RN05): grava quem criou/alterou, DELETE inativa e POST .../reactivate/ reativa.
 
-    Aceita ?is_active=true|false na listagem.
+    Mostra só os ativos; ?is_active=false lista os inativos.
     """
 
     def get_queryset(self):
-        queryset = super().get_queryset()
-        is_active = self.request.query_params.get("is_active")
-        if is_active in ("true", "false"):
-            queryset = queryset.filter(is_active=is_active == "true")
-        return queryset
+        if self.action == "reactivate" or self.request.query_params.get("is_active") == "false":
+            return self.queryset.model.all_objects.filter(is_active=False)
+        return super().get_queryset()
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user, updated_by=self.request.user)

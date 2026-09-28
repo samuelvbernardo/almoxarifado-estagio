@@ -1,9 +1,8 @@
-from rest_framework import serializers
-
+from apps.core.serializers import SoftDeleteModelSerializer
 from apps.materials.models import Category
 
 
-class CategorySerializer(serializers.ModelSerializer):
+class CategorySerializer(SoftDeleteModelSerializer):
     class Meta:
         model = Category
         fields = ["id", "name", "is_active", "created_at", "updated_at"]

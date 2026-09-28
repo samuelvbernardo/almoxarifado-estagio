@@ -29,13 +29,25 @@ class BaseModel(models.Model):
         abstract = True
 
 
+class ActiveManager(models.Manager):
+    """Manager padrão dos cadastros: devolve só os ativos."""
+
+    def get_queryset(self):
+        return super().get_queryset().filter(is_active=True)
+
+
 class SoftDeleteModel(BaseModel):
     """Para cadastros: nunca são excluídos, só inativados e reativados (RN05).
 
-    Nada é escondido automaticamente; quem quiser só os ativos filtra `is_active=True`.
+    `Model.objects` esconde os inativos automaticamente; `Model.all_objects` enxerga todos
+    (listar inativos, reativar). Chaves estrangeiras (ex.: movimentação → material) continuam
+    enxergando o inativo, então o histórico não quebra.
     """
 
     is_active = models.BooleanField(_("Ativo"), default=True)
+
+    objects = ActiveManager()
+    all_objects = models.Manager()
 
     class Meta:
         abstract = True

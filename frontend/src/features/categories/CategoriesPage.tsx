@@ -46,7 +46,6 @@ export function CategoriesPage() {
         >
           <option value="true">Ativas</option>
           <option value="false">Inativas</option>
-          <option value="">Todas</option>
         </select>
       </div>
 

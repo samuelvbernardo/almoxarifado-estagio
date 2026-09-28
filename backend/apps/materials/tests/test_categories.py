@@ -26,14 +26,15 @@ def test_excluir_inativa_e_reativar_volta(client_as):  # RN05
     assert client.delete(f"{URL}{category.id}/").status_code == 204
     category.refresh_from_db()
     assert category.is_active is False
-    assert client.get(URL, {"is_active": "true"}).data["count"] == 0
+    assert client.get(URL).data["count"] == 0  # escondida automaticamente
+    assert client.get(URL, {"is_active": "false"}).data["count"] == 1
 
     assert client.post(f"{URL}{category.id}/reactivate/").data["is_active"] is True
 
 
-def test_nome_repetido_volta_erro_no_campo(client_as):
+def test_nome_de_categoria_inativa_conta_como_repetido(client_as):
     client = client_as(Profile.STOREKEEPER)
-    Category.objects.create(name="Limpeza")
+    Category.objects.create(name="Limpeza", is_active=False)
 
     response = client.post(URL, {"name": "Limpeza"}, format="json")
 

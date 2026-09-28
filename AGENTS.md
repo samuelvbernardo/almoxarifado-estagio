@@ -26,9 +26,10 @@ backend/
 │   ├── urls.py, wsgi.py, asgi.py
 ├── apps/
 │   ├── core/            o que todo app usa, sem regra de negócio
-│   │   ├── models.py        BaseModel, SoftDeleteModel
+│   │   ├── models.py        BaseModel, SoftDeleteModel (esconde inativos)
 │   │   ├── exceptions.py    formato único de erro
 │   │   ├── permissions.py   HasProfile
+│   │   ├── serializers.py   SoftDeleteModelSerializer
 │   │   └── viewsets.py      SoftDeleteModelViewSet
 │   ├── users/           User, Profile (Administrador e Almoxarife), login (JWT em cookie)
 │   ├── sectors/         Sector (destino das saídas)
@@ -43,7 +44,7 @@ Os apps já existem. Os que ainda não têm código trazem, no topo de cada arqu
 | Arquivo | O que vai nele |
 |---|---|
 | `models.py` | Herda `BaseModel` (ou `SoftDeleteModel`, se for cadastro). `verbose_name` em português em todo campo e no `Meta`. O que nunca pode quebrar vira restrição no banco (`unique`, `CheckConstraint`) |
-| `api/v1/serializers.py` | Formato e validação de campo (obrigatório, tamanho, CNPJ) |
+| `api/v1/serializers.py` | Formato e validação de campo (obrigatório, tamanho, CNPJ). Cadastro: herda `SoftDeleteModelSerializer` |
 | `api/v1/viewsets.py` | Cadastro: herda `SoftDeleteModelViewSet`. O resto: `GenericViewSet` só com as ações permitidas |
 | `api/v1/router.py` | `router.register(r"recurso", RecursoViewSet)`; já está incluído em `config/router/api_v1.py` |
 | `services.py` | Escrita com regra de negócio. Recebe o `user`, usa `transaction.atomic()` e levanta `django.core.exceptions.ValidationError` com mensagem em português |
@@ -54,7 +55,7 @@ Onde fica cada validação: **serializer** confere o formato, **service** confer
 
 | Tema | Como é |
 |---|---|
-| Soft delete (RN05) | `DELETE` inativa; `POST .../<id>/reactivate/` reativa; `?is_active=true` filtra. Nada é escondido automaticamente. `is_active` é só leitura no serializer |
+| Soft delete (RN05) | Inativos somem sozinhos: `Model.objects` e a API só mostram os ativos. `Model.all_objects` enxerga todos. `DELETE` inativa; `POST .../<id>/reactivate/` reativa; `?is_active=false` lista os inativos. Chave estrangeira (ex.: movimentação → material) continua enxergando o inativo, então o histórico não quebra. Um inativo também não pode ser escolhido num cadastro novo (ex.: categoria inativa num material) |
 | Auditoria (RN05) | `created_by`, `updated_by`, `created_at` e `updated_at` vêm do `BaseModel`; o `SoftDeleteModelViewSet` preenche. Em services, preencha com o `user` recebido |
 | Erros | Todo erro sai como `{"message": "...", "fields": {"campo": ["..."]}}`. O que o usuário não pode ver some do `get_queryset` (vira 404) |
 | Paginação | Automática: 20 por página, `?page=2`. Resposta `{count, next, previous, results}` |
