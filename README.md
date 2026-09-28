@@ -14,7 +14,7 @@ almoxarifado/
 │   └── frontend/         .env.example → copie para .env.local
 ├── backend/              Django + DRF
 │   ├── config/           settings/ (base, development, production), urls, router/ (versões da API), wsgi, asgi
-│   ├── apps/             um app por domínio: core, users, sectors, materials, suppliers, stock, movements
+│   ├── apps/             um app por domínio: core, users, sectors, materials, suppliers, stock
 │   ├── requirements/     base.txt, development.txt, production.txt
 │   └── Dockerfile
 ├── frontend/             Next.js + TypeScript

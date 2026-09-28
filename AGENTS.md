@@ -7,7 +7,7 @@ Requisitos (RFs, RNs, RNFs): [documento de requisitos](https://claude.ai/code/ar
 
 ## Regras que não podem ser quebradas
 
-1. **Saldo e custo médio só mudam pelo núcleo de estoque** (`apps/movements/services.py`), numa `transaction.atomic()` com o material travado por `select_for_update()`. Nenhuma outra parte do código altera `Material.balance` (saldo) ou `Material.average_cost` (custo médio) (RN01, RN02).
+1. **Saldo e custo médio só mudam pelo núcleo de estoque** (`apps/stock/services.py`), numa `transaction.atomic()` com o material travado por `select_for_update()`. Nenhuma outra parte do código altera `Material.balance` (saldo) ou `Material.average_cost` (custo médio) (RN01, RN02).
 2. **Movimentação, entrada e saída nunca são apagadas nem editadas pela API** (RN03). O viewset delas não expõe `destroy` nem `update`.
 3. **Todo endpoint declara `permission_classes`** com `HasProfile(...)`. Esconder botão no front não é permissão (RNF07).
 4. **Código em inglês; texto que o usuário vê em português, dentro de `_()`** (`from django.utils.translation import gettext_lazy as _`). Sem arquivos `.po`.
@@ -34,8 +34,7 @@ backend/
 │   ├── sectors/         Sector (destino das saídas)
 │   ├── materials/       Category (o exemplo) e Material
 │   ├── suppliers/       Supplier
-│   ├── movements/       StockMovement, StockEntry, StockExit e o núcleo de estoque (services.py)
-│   └── stock/           consultas e relatórios de estoque (selectors.py)
+│   └── stock/           StockMovement, StockEntry, StockExit, o núcleo (services.py) e as consultas e relatórios (selectors.py)
 └── requirements/        base.txt, development.txt (+ testes), production.txt (+ gunicorn)
 ```
 
@@ -105,8 +104,8 @@ frontend/src/
 | Setor (destino da saída) | `Sector` | sectors |
 | Categoria, Material | `Category`, `Material` | materials |
 | Fornecedor | `Supplier` | suppliers |
-| Movimentação, Entrada, Saída | `StockMovement`, `StockEntry`, `StockExit` | movements |
-| Motivos de ajuste: saldo inicial, diferença de contagem, perda, avaria, doação, outro | `INITIAL_BALANCE`, `COUNT_DIFFERENCE`, `LOSS`, `DAMAGE`, `DONATION`, `OTHER` | movements |
+| Movimentação, Entrada, Saída | `StockMovement`, `StockEntry`, `StockExit` | stock |
+| Motivos de ajuste: saldo inicial, diferença de contagem, perda, avaria, doação, outro | `INITIAL_BALANCE`, `COUNT_DIFFERENCE`, `LOSS`, `DAMAGE`, `DONATION`, `OTHER` | stock |
 | Consulta de saldo, estoque mínimo, relatórios de consumo e posição | selectors | stock |
 
 ## Git
