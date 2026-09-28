@@ -5,9 +5,9 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { useLabels } from "@/lib/api";
+import { CATEGORIES_URL, useCategories, useSetCategoryActive, type Category } from "@/services/categories";
+import { useLabels } from "@/services/labels";
 
-import { CATEGORIES_URL, useCategories, useSetCategoryActive, type Category } from "./api";
 import { CategoryForm } from "./CategoryForm";
 
 export function CategoriesPage() {

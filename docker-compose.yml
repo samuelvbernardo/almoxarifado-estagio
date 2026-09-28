@@ -1,10 +1,7 @@
 services:
   db:
     image: postgres:17
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    env_file: envs/backend/.env.local
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -13,8 +10,11 @@ services:
       retries: 15
 
   backend:
-    build: ./backend
-    env_file: .env
+    build:
+      context: ./backend
+      args:
+        REQUIREMENTS: development
+    env_file: envs/backend/.env.local
     command: sh -c "python manage.py migrate && python manage.py createcachetable && python manage.py runserver 0.0.0.0:8000"
     volumes:
       - ./backend:/app
@@ -23,6 +23,20 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+  # Front como vai para produção (build otimizado, sem recarregar ao salvar).
+  # No dia a dia, rode `npm run dev` fora do Docker: é o que a documentação do Next recomenda no Windows.
+  # Para subir: docker compose --profile frontend up --build
+  frontend:
+    profiles: [frontend]
+    build:
+      context: ./frontend
+      args:
+        BACKEND_URL: http://backend:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
 
 volumes:
   pgdata:

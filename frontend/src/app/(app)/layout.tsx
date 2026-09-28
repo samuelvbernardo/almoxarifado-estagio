@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
-import { logout, useMe, type Profile } from "@/features/auth/api";
+import { logout, useMe, type Profile } from "@/services/auth";
 
 // Menu por perfil. Esconder o link é só conforto: quem garante a permissão é a API (RNF07).
 const MENU: { href: string; label: string; profiles: Profile[] }[] = [

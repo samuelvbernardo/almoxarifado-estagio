@@ -7,9 +7,9 @@ import { z } from "zod";
 
 import { Field } from "@/components/field";
 import { Button } from "@/components/ui/button";
-import { applyApiErrors, useLabels } from "@/lib/api";
-
-import { CATEGORIES_URL, useSaveCategory, type Category } from "./api";
+import { CATEGORIES_URL, useSaveCategory, type Category } from "@/services/categories";
+import { useLabels } from "@/services/labels";
+import { applyApiErrors } from "@/utils/form";
 
 // O Zod só confere o formato; regra de negócio fica no backend.
 const schema = z.object({ name: z.string().trim().min(1, "Informe o nome.") });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMe } from "@/features/auth/api";
+import { useMe } from "@/services/auth";
 
 export default function HomePage() {
   const { data: me } = useMe();

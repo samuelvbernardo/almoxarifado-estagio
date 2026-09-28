@@ -1,7 +1,8 @@
 import pytest
 from rest_framework.test import APIClient
 
-from accounts.models import Profile, Sector, User
+from apps.sectors.models import Sector
+from apps.users.models import Profile, User
 
 
 @pytest.fixture
