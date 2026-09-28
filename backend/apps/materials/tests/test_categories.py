@@ -1,7 +1,7 @@
 from rest_framework.test import APIClient
 
 from apps.materials.models import Category
-from apps.users.models import Profile
+from apps.users.enums import Profile
 
 URL = "/api/v1/categories/"
 

@@ -1,7 +1,8 @@
 import pytest
 from rest_framework.test import APIClient
 
-from apps.users.models import Profile, User
+from apps.users.enums import Profile
+from apps.users.models import User
 
 PASSWORD = "senha-de-teste-123"
 

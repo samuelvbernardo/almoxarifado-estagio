@@ -45,6 +45,8 @@ Os apps já existem. Os que ainda não têm código trazem, no topo de cada arqu
 | Arquivo | O que vai nele |
 |---|---|
 | `models.py` | Herda `BaseModel` (ou `SoftDeleteModel`, se for cadastro). `verbose_name` em português em todo campo e no `Meta`. O que nunca pode quebrar vira restrição no banco (`unique`, `CheckConstraint`) |
+| `enums.py` | Listas fixas (`models.TextChoices`), ex.: `Profile` em `apps/users/enums.py`. No front, viram `<Nome>Enum` em `types/api.ts` |
+| `managers.py` | Managers do app, ex.: `UserManager`. O do soft delete (`ActiveManager`) fica em `apps/core/managers.py` |
 | `api/v1/serializers.py` | Formato e validação de campo (obrigatório, tamanho, CNPJ). Cadastro: herda `SoftDeleteModelSerializer` |
 | `api/v1/viewsets.py` | Cadastro: herda `SoftDeleteModelViewSet`. O resto: `GenericViewSet` só com as ações permitidas |
 | `api/v1/router.py` | `router.register(r"recurso", RecursoViewSet)`; já está incluído em `config/router/api_v1.py` |
@@ -64,7 +66,7 @@ Onde fica cada validação: **serializer** confere o formato, **service** confer
 | Labels | O front lê o nome dos campos pelo `OPTIONS` do endpoint (vem do `verbose_name`). Para mostrar o texto de uma escolha numa resposta: `reason_display = serializers.CharField(source="get_reason_display", read_only=True)` |
 | Números e datas | Quantidade `DecimalField(max_digits=12, decimal_places=3)`, dinheiro `(12, 2)`, custo médio `(14, 4)`. Decimais chegam ao front como texto. Fuso America/Sao_Paulo |
 | URLs | `/api/v1/<recurso>/` com barra no fim. Swagger em `/api/docs/` |
-| Imports | Sempre pelo caminho completo: `from apps.core.permissions import HasProfile`, `from apps.users.models import Profile` |
+| Imports | Sempre pelo caminho completo: `from apps.core.permissions import HasProfile`, `from apps.users.enums import Profile` |
 
 ## Frontend (Next.js + TypeScript)
 

@@ -3,7 +3,7 @@ from rest_framework.filters import SearchFilter
 from apps.core.permissions import HasProfile
 from apps.core.viewsets import SoftDeleteModelViewSet
 from apps.materials.models import Category
-from apps.users.models import Profile
+from apps.users.enums import Profile
 
 from .serializers import CategorySerializer
 
