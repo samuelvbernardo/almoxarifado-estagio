@@ -60,3 +60,24 @@ def test_logout_invalida_o_refresh(user):
 
     client.cookies["refresh"] = refresh
     assert client.post("/api/v1/auth/refresh/").status_code == 403
+
+
+def test_refresh_de_usuario_inativado_pede_novo_login(user):
+    client = APIClient()
+    login(client)
+    user.is_active = False
+    user.save(update_fields=["is_active"])
+
+    assert client.post("/api/v1/auth/refresh/").status_code == 403
+
+
+def test_trocar_a_senha_derruba_as_outras_sessoes(user):
+    this_device, other_device = APIClient(), APIClient()
+    login(this_device)
+    login(other_device)
+    data = {"current_password": PASSWORD, "new_password": "nova-senha-forte-456"}
+
+    assert this_device.post("/api/v1/auth/password/", data, format="json").status_code == 204
+
+    assert other_device.post("/api/v1/auth/refresh/").status_code == 403
+    assert this_device.post("/api/v1/auth/refresh/").status_code == 204  # quem trocou continua logado

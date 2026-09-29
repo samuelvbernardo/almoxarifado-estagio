@@ -7,7 +7,7 @@ from drf_spectacular.utils import extend_schema
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import AuthenticationFailed, Throttled, ValidationError
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
@@ -15,6 +15,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.users.authentication import ACCESS_COOKIE, REFRESH_COOKIE, REFRESH_COOKIE_PATH
 from apps.users.backends import locked_until
+from apps.users.models import User
 
 from .serializers import LoginSerializer, MeSerializer, PasswordSerializer
 
@@ -30,6 +31,12 @@ def set_token_cookie(response, name, token, path="/"):
         secure=not settings.DEBUG,
         samesite="Lax",
     )
+
+
+def start_session(response, user):
+    refresh = RefreshToken.for_user(user)
+    set_token_cookie(response, ACCESS_COOKIE, refresh.access_token)
+    set_token_cookie(response, REFRESH_COOKIE, refresh, path=REFRESH_COOKIE_PATH)
 
 
 class AuthViewSet(viewsets.ViewSet):
@@ -50,10 +57,8 @@ class AuthViewSet(viewsets.ViewSet):
         if user is None:
             raise ValidationError(_("E-mail ou senha incorretos."))
 
-        refresh = RefreshToken.for_user(user)
         response = Response(MeSerializer(user).data)
-        set_token_cookie(response, ACCESS_COOKIE, refresh.access_token)
-        set_token_cookie(response, REFRESH_COOKIE, refresh, path=REFRESH_COOKIE_PATH)
+        start_session(response, user)
         get_token(request)  # envia o cookie csrftoken, que o front devolve no header X-CSRFToken
         return response
 
@@ -63,7 +68,7 @@ class AuthViewSet(viewsets.ViewSet):
         serializer = TokenRefreshSerializer(data={"refresh": request.COOKIES.get(REFRESH_COOKIE, "")})
         try:
             serializer.is_valid(raise_exception=True)
-        except TokenError:
+        except (TokenError, User.DoesNotExist):  # o simplejwt busca por User.objects, que esconde os inativos
             raise AuthenticationFailed(_("Sua sessão expirou. Entre de novo."))
         response = Response(status=204)
         set_token_cookie(response, ACCESS_COOKIE, serializer.validated_data["access"])
@@ -84,15 +89,17 @@ class AuthViewSet(viewsets.ViewSet):
         return response
 
     @extend_schema(responses=MeSerializer)
-    @action(detail=False, methods=["get"])
+    @action(detail=False, methods=["get"], permission_classes=[IsAuthenticated])
     def me(self, request):
         return Response(MeSerializer(request.user).data)
 
     @extend_schema(request=PasswordSerializer, responses={204: None})
-    @action(detail=False, methods=["post"])
+    @action(detail=False, methods=["post"], permission_classes=[IsAuthenticated])
     def password(self, request):
         serializer = PasswordSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         request.user.set_password(serializer.validated_data["new_password"])
-        request.user.save(update_fields=["password", "updated_at"])
-        return Response(status=204)
+        request.user.save(update_fields=["password", "updated_at"])  # derruba todas as sessões, inclusive esta
+        response = Response(status=204)
+        start_session(response, request.user)  # e abre uma nova para quem trocou
+        return response
