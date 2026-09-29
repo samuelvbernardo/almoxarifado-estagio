@@ -18,13 +18,13 @@ const nextConfig: NextConfig = {
   // O Django usa barra no fim das URLs; sem isto o Next tiraria a barra das chamadas a /api/.../
   skipTrailingSlashRedirect: true,
   async rewrites() {
-    // O navegador só fala com o Next; o Next repassa /api para o Django (mesmo endereço, sem CORS).
-    // A primeira regra existe porque :path* sozinho descarta a barra final.
+    // O navegador só fala com o Next; o Next repassa a API, o admin e os arquivos do admin para o Django
+    // (mesmo endereço, sem CORS). A regra com barra existe porque :path* sozinho descarta a barra final.
     const backend = process.env.BACKEND_URL ?? "http://localhost:8001";
-    return [
-      { source: "/api/:path*/", destination: `${backend}/api/:path*/` },
-      { source: "/api/:path*", destination: `${backend}/api/:path*` },
-    ];
+    return ["api", "admin", "static"].flatMap((prefix) => [
+      { source: `/${prefix}/:path*/`, destination: `${backend}/${prefix}/:path*/` },
+      { source: `/${prefix}/:path*`, destination: `${backend}/${prefix}/:path*` },
+    ]);
   },
 };
 

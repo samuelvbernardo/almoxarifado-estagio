@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
@@ -46,3 +47,19 @@ class SoftDeleteModel(BaseModel):
 
     class Meta:
         abstract = True
+
+    def validate_unique(self, exclude=None):
+        """O Django confere "já existe" pelo manager padrão, que esconde os inativos; aqui eles também contam.
+
+        Vale para os formulários do admin. Na API, quem faz isso é o SoftDeleteModelSerializer.
+        """
+        super().validate_unique(exclude)
+        errors = {}
+        for field in self._meta.fields:
+            if not field.unique or field.primary_key or field.name in (exclude or ()):
+                continue
+            value = getattr(self, field.attname)
+            if value is not None and type(self).all_objects.filter(**{field.attname: value}).exclude(pk=self.pk).exists():
+                errors[field.name] = [self.unique_error_message(type(self), (field.name,))]
+        if errors:
+            raise ValidationError(errors)

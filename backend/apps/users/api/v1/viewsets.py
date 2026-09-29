@@ -1,8 +1,5 @@
-from datetime import timedelta
-
 from django.conf import settings
 from django.contrib.auth import authenticate
-from django.core.cache import cache
 from django.middleware.csrf import get_token
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -17,11 +14,9 @@ from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.users.authentication import ACCESS_COOKIE, REFRESH_COOKIE, REFRESH_COOKIE_PATH
+from apps.users.backends import locked_until
 
 from .serializers import LoginSerializer, MeSerializer, PasswordSerializer
-
-MAX_LOGIN_ATTEMPTS = 5  # RNF10
-LOGIN_LOCK = timedelta(minutes=15)
 
 
 def set_token_cookie(response, name, token, path="/"):
@@ -44,23 +39,17 @@ class AuthViewSet(viewsets.ViewSet):
         serializer = LoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         email = serializer.validated_data["email"].lower()
-        fails_key, lock_key = f"login-fails:{email}", f"login-lock:{email}"
 
-        locked_until = cache.get(lock_key)
-        if locked_until:
-            hour = timezone.localtime(locked_until).strftime("%H:%M")
+        # O bloqueio (RNF10) é aplicado no backend de autenticação; aqui só vira uma mensagem com o horário.
+        until = locked_until(email)
+        if until:
+            hour = timezone.localtime(until).strftime("%H:%M")
             raise Throttled(detail=_("Muitas tentativas com senha errada. Tente de novo às %(hora)s.") % {"hora": hour})
 
         user = authenticate(request, email=email, password=serializer.validated_data["password"])
         if user is None:
-            fails = cache.get(fails_key, 0) + 1
-            cache.set(fails_key, fails, LOGIN_LOCK.total_seconds())
-            if fails >= MAX_LOGIN_ATTEMPTS:
-                cache.set(lock_key, timezone.now() + LOGIN_LOCK, LOGIN_LOCK.total_seconds())
-                cache.delete(fails_key)
             raise ValidationError(_("E-mail ou senha incorretos."))
 
-        cache.delete(fails_key)
         refresh = RefreshToken.for_user(user)
         response = Response(MeSerializer(user).data)
         set_token_cookie(response, ACCESS_COOKIE, refresh.access_token)

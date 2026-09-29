@@ -2,6 +2,7 @@
 .env.*
 !.env.example
 __pycache__/
+staticfiles/
 .pytest_cache/
 .venv/
 node_modules/

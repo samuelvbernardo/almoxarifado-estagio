@@ -8,13 +8,15 @@ Requisitos (RFs, RNs, RNFs): [documento de requisitos](https://claude.ai/code/ar
 ## Regras que não podem ser quebradas
 
 1. **Saldo e custo médio só mudam pelo núcleo de estoque** (`apps/stock/services.py`), numa `transaction.atomic()` com o material travado por `select_for_update()`. Nenhuma outra parte do código altera `Material.balance` (saldo) ou `Material.average_cost` (custo médio) (RN01, RN02).
-2. **Movimentação, entrada e saída nunca são apagadas nem editadas pela API** (RN03). O viewset delas não expõe `destroy` nem `update`.
+2. **Movimentação, entrada e saída nunca são apagadas nem editadas** (RN03): o viewset delas não expõe `destroy` nem `update`, e no admin elas usam `ReadOnlyAdmin`.
 3. **Todo endpoint declara `permission_classes`** com `HasProfile(...)`. Esconder botão no front não é permissão (RNF07).
 4. **Código em inglês; texto que o usuário vê em português, dentro de `_()`** (`from django.utils.translation import gettext_lazy as _`). Sem arquivos `.po`.
 5. **Mudou a API → rode `npm run types`** no front e faça commit do `src/types/api.ts`. A diferença nesse arquivo mostra no PR o que mudou na API.
 6. **Toda RN do cartão tem pelo menos um teste.**
 7. **Segredos só em `envs/*/.env.local` ou `.env.production`**, que não vão para o Git. Variável nova → acrescente também no `.env.example`.
 8. **Nada entra direto na `main` ou na `dev`**: sempre por pull request, com a CI passando.
+9. **Nunca use `Model.clean()`**: a API não chama esse método (só o admin chama), então a regra valeria numa porta e não na outra. Regra de campo vai no campo do model (`validators=[...]`), que vale na API e no admin; o resto, no serializer ou no service.
+10. **Todo model novo é registrado no admin** (`admin.py` do app): cadastro com `SoftDeleteAdmin`, estoque com `ReadOnlyAdmin`.
 
 ## Backend (Django + DRF)
 
@@ -26,13 +28,14 @@ backend/
 │   ├── urls.py, wsgi.py, asgi.py
 ├── apps/
 │   ├── core/            o que todo app usa, sem regra de negócio
+│   │   ├── admin.py         SoftDeleteAdmin, ReadOnlyAdmin
 │   │   ├── managers.py      ActiveManager (esconde os inativos)
 │   │   ├── models.py        BaseModel, SoftDeleteModel
 │   │   ├── exceptions.py    formato único de erro
 │   │   ├── permissions.py   HasProfile
 │   │   ├── serializers.py   SoftDeleteModelSerializer
 │   │   └── viewsets.py      SoftDeleteModelViewSet
-│   ├── users/           User, Profile (Administrador e Almoxarife), login (JWT em cookie)
+│   ├── users/           User, Profile (Administrador e Almoxarife), login (JWT em cookie), backends.py (bloqueio de login)
 │   ├── sectors/         Sector (destino das saídas)
 │   ├── materials/       Category (o exemplo) e Material
 │   ├── suppliers/       Supplier
@@ -47,6 +50,7 @@ Os apps já existem. Os que ainda não têm código trazem, no topo de cada arqu
 | `models.py` | Herda `BaseModel` (ou `SoftDeleteModel`, se for cadastro). `verbose_name` em português em todo campo e no `Meta`. O que nunca pode quebrar vira restrição no banco (`unique`, `CheckConstraint`) |
 | `enums.py` | Listas fixas (`models.TextChoices`), ex.: `Profile` em `apps/users/enums.py`. No front, viram `<Nome>Enum` em `types/api.ts` |
 | `managers.py` | Managers do app, ex.: `UserManager`. O do soft delete (`ActiveManager`) fica em `apps/core/managers.py` |
+| `admin.py` | Registro no admin (tema unfold). Cadastro: herda `SoftDeleteAdmin` (inativar/reativar, mostra inativos, sem excluir). Estoque: `ReadOnlyAdmin` |
 | `api/v1/serializers.py` | Formato e validação de campo (obrigatório, tamanho, CNPJ). Cadastro: herda `SoftDeleteModelSerializer` |
 | `api/v1/viewsets.py` | Cadastro: herda `SoftDeleteModelViewSet`. O resto: `GenericViewSet` só com as ações permitidas |
 | `api/v1/router.py` | `router.register(r"recurso", RecursoViewSet)`; já está incluído em `config/router/api_v1.py` |
@@ -54,7 +58,7 @@ Os apps já existem. Os que ainda não têm código trazem, no topo de cada arqu
 | `selectors.py` | Leitura complexa (relatórios) |
 | `tests/test_<assunto>.py` | pytest. A fixture `client_as(Profile.STOREKEEPER)` devolve um cliente já logado (`client.user` é o usuário) |
 
-Onde fica cada validação: **serializer** confere o formato, **service** confere a regra que depende da situação atual (saldo, custo médio) e o **banco** garante o que nunca pode quebrar. Cadastro simples não tem service.
+Onde fica cada validação: **serializer** confere o formato, **service** confere a regra que depende da situação atual (saldo, custo médio) e o **banco** garante o que nunca pode quebrar. Cadastro simples não tem service. O admin salva direto no model e não passa pelo serializer nem pelo service: por isso estoque é só leitura lá, e regra de cadastro que precisa valer no admin fica no campo do model.
 
 | Tema | Como é |
 |---|---|
@@ -65,7 +69,9 @@ Onde fica cada validação: **serializer** confere o formato, **service** confer
 | Permissão | `HasProfile(Profile.ADMIN)` no que é só do administrador (cadastro de usuários); `HasProfile(Profile.ADMIN, Profile.STOREKEEPER)` no resto |
 | Labels | O front lê o nome dos campos pelo `OPTIONS` do endpoint (vem do `verbose_name`). Para mostrar o texto de uma escolha numa resposta: `reason_display = serializers.CharField(source="get_reason_display", read_only=True)` |
 | Números e datas | Quantidade `DecimalField(max_digits=12, decimal_places=3)`, dinheiro `(12, 2)`, custo médio `(14, 4)`. Decimais chegam ao front como texto. Fuso America/Sao_Paulo |
-| URLs | `/api/v1/<recurso>/` com barra no fim. Swagger em `/api/docs/` |
+| URLs | `/api/v1/<recurso>/` com barra no fim. Swagger em `/api/docs/`. Admin em `/admin/` (só o perfil Administrador) |
+| Login e bloqueio (RNF10) | A API e o admin passam pelo `LockoutBackend` (`apps/users/backends.py`): 5 senhas erradas seguidas bloqueiam o e-mail por 15 minutos nas duas portas |
+| Erros técnicos | Vão para a saída padrão (`LOGGING` em `config/settings/base.py`), que a hospedagem guarda. Para registrar um aviso: `logging.getLogger(__name__).warning(...)` |
 | Imports | Sempre pelo caminho completo: `from apps.core.permissions import HasProfile`, `from apps.users.enums import Profile` |
 
 ## Frontend (Next.js + TypeScript)

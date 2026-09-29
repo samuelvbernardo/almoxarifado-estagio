@@ -46,6 +46,8 @@ Abra http://localhost:3000. Usuários de teste (senha `senha-dev-123`):
 
 Documentação da API (Swagger): http://localhost:3000/api/docs/
 
+Admin do Django: http://localhost:3000/admin/ (só o perfil Administrador; em teste, `admin@dev.local`)
+
 ## Comandos do dia a dia
 
 ```bash

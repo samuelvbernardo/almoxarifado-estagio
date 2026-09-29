@@ -24,6 +24,17 @@ class User(AbstractBaseUser, SoftDeleteModel):
         verbose_name_plural = _("Usuários")
         ordering = ["name"]
 
+    # Só o Administrador entra no admin do Django, com acesso a tudo.
+    @property
+    def is_staff(self):
+        return self.profile == Profile.ADMIN
+
+    def has_perm(self, perm, obj=None):
+        return self.is_active and self.is_staff
+
+    def has_module_perms(self, app_label):
+        return self.is_active and self.is_staff
+
     def save(self, *args, **kwargs):
         self.email = self.email.lower()
         super().save(*args, **kwargs)

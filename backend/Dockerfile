@@ -8,5 +8,7 @@ COPY requirements/ requirements/
 RUN pip install --no-cache-dir -r requirements/${REQUIREMENTS}.txt
 
 COPY . .
+# Junta os arquivos do admin (CSS/JS) para o WhiteNoise servir em produção.
+RUN DJANGO_SECRET_KEY=build DJANGO_SETTINGS_MODULE=config.settings.production python manage.py collectstatic --noinput
 EXPOSE 8000
 CMD ["gunicorn", "config.wsgi", "--bind", "0.0.0.0:8000"]
