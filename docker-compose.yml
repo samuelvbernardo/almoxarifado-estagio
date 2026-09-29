@@ -19,24 +19,10 @@ services:
     volumes:
       - ./backend:/app
     ports:
-      - "8001:8000" # a 8000 da máquina fica livre para outros projetos
+      - "8000:8000"
     depends_on:
       db:
         condition: service_healthy
-
-  # Front como vai para produção (build otimizado, sem recarregar ao salvar).
-  # No dia a dia, rode `npm run dev` fora do Docker: é o que a documentação do Next recomenda no Windows.
-  # Para subir: docker compose --profile frontend up --build
-  frontend:
-    profiles: [frontend]
-    build:
-      context: ./frontend
-      args:
-        BACKEND_URL: http://backend:8000
-    ports:
-      - "3000:3000"
-    depends_on:
-      - backend
 
 volumes:
   pgdata:
