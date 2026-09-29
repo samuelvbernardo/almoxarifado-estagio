@@ -19,7 +19,8 @@ almoxarifado/
 │   └── Dockerfile
 ├── frontend/             Next.js + TypeScript
 │   └── src/              app/, components/, features/, services/, types/, utils/
-└── docker-compose.yml
+├── docker-compose.yml
+└── package.json          só o atalho `npm run dev:all` (não rode `npm install` aqui)
 ```
 
 ## Rodar
@@ -34,7 +35,7 @@ docker compose exec backend python manage.py loaddata dev     # usuários de tes
 cd frontend && npm install && npm run dev                     # front em http://localhost:3000
 ```
 
-Depois da primeira vez, um comando sobe tudo: `npm run dev:all` na pasta `frontend` (banco e backend no Docker, front recarregando ao salvar).
+Depois da primeira vez, um comando sobe tudo, de qualquer pasta do projeto: `npm run dev:all` (banco e backend no Docker, front recarregando ao salvar). O `package.json` da raiz é só esse atalho: não rode `npm install` nela, porque as dependências do front ficam em `frontend/`.
 
 O Docker é só do backend. O front roda fora dele porque, no Windows, o Next não recarrega o código de dentro de um container (recomendação da documentação do Next).
 
@@ -52,7 +53,7 @@ Admin do Django: http://localhost:3000/admin/ (só o perfil Administrador; em te
 ## Comandos do dia a dia
 
 ```bash
-cd frontend && npm run dev:all                                  # sobe banco, backend e front
+npm run dev:all                                                 # sobe banco, backend e front (de qualquer pasta)
 docker compose exec backend pytest                              # testes do backend
 docker compose exec backend python manage.py makemigrations     # depois de mudar um model
 cd frontend && npm run types                                    # depois de mudar a API (backend no ar)
