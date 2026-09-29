@@ -43,9 +43,9 @@ def test_admin_cadastra_usuario_com_senha_e_registra_quem_criou():
 
     client.post(
         "/admin/users/user/add/",
-        {"email": "novo@teste.local", "name": "Novo", "profile": "STOREKEEPER", "password1": "senha-forte-789", "password2": "senha-forte-789"},
+        {"email": "novo@teste.local", "name": "Novo", "profile": "STOREKEEPER", "password1": "Senha-Forte-789", "password2": "Senha-Forte-789"},
     )
 
     user = User.objects.get(email="novo@teste.local")
-    assert user.check_password("senha-forte-789")
+    assert user.check_password("Senha-Forte-789")
     assert user.created_by == admin
