@@ -18,8 +18,7 @@ almoxarifado/
 │   ├── requirements/     base.txt, development.txt, production.txt
 │   └── Dockerfile
 ├── frontend/             Next.js + TypeScript
-│   ├── src/              app/, components/, features/, services/, types/, utils/
-│   └── Dockerfile        imagem de produção
+│   └── src/              app/, components/, features/, services/, types/, utils/
 └── docker-compose.yml
 ```
 
@@ -30,12 +29,14 @@ Precisa de Docker e Node 22.
 ```bash
 cp envs/backend/.env.example envs/backend/.env.local
 cp envs/frontend/.env.example envs/frontend/.env.local
-docker compose up -d                                          # banco + backend em http://localhost:8001
+docker compose up -d                                          # banco + backend em http://localhost:8000
 docker compose exec backend python manage.py loaddata dev     # usuários de teste (só na primeira vez)
 cd frontend && npm install && npm run dev                     # front em http://localhost:3000
 ```
 
-O front roda fora do Docker no dia a dia porque, no Windows, o Next não recarrega o código de dentro de um container (recomendação da documentação do Next). Para ver o front como vai para produção: `docker compose --profile frontend up --build` (pare o `npm run dev` antes; os dois usam a porta 3000).
+Depois da primeira vez, um comando sobe tudo: `npm run dev:all` na pasta `frontend` (banco e backend no Docker, front recarregando ao salvar).
+
+O Docker é só do backend. O front roda fora dele porque, no Windows, o Next não recarrega o código de dentro de um container (recomendação da documentação do Next).
 
 Abra http://localhost:3000. Usuários de teste (senha `senha-dev-123`):
 
@@ -51,6 +52,7 @@ Admin do Django: http://localhost:3000/admin/ (só o perfil Administrador; em te
 ## Comandos do dia a dia
 
 ```bash
+cd frontend && npm run dev:all                                  # sobe banco, backend e front
 docker compose exec backend pytest                              # testes do backend
 docker compose exec backend python manage.py makemigrations     # depois de mudar um model
 cd frontend && npm run types                                    # depois de mudar a API (backend no ar)
@@ -60,7 +62,7 @@ cd frontend && npm run lint && npm run build                    # o mesmo que a 
 ## Produção
 
 A hospedagem ainda não foi definida. O que já está pronto:
-- `config/settings/production.py` e as imagens Docker de produção (`backend/Dockerfile` com gunicorn, `frontend/Dockerfile` com o build standalone);
+- `config/settings/production.py` e a imagem Docker do backend (`backend/Dockerfile`, com gunicorn); o front de produção sai do `npm run build` e roda com `npm start`;
 - `envs/*/.env.production`: são criados no servidor, com os valores reais, e nunca vão para o Git.
 
 HTTPS (RNF09) e backup são configurados na hospedagem.
