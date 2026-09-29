@@ -94,14 +94,14 @@ export interface paths {
         /**
          * @description CRUD de cadastro (RN05): grava quem criou/alterou, DELETE inativa e POST .../reactivate/ reativa.
          *
-         *     Aceita ?is_active=true|false na listagem.
+         *     Mostra só os ativos; ?is_active=false lista os inativos. Toda ação fica no registro de ações (RN15).
          */
         get: operations["v1_categories_list"];
         put?: never;
         /**
          * @description CRUD de cadastro (RN05): grava quem criou/alterou, DELETE inativa e POST .../reactivate/ reativa.
          *
-         *     Aceita ?is_active=true|false na listagem.
+         *     Mostra só os ativos; ?is_active=false lista os inativos. Toda ação fica no registro de ações (RN15).
          */
         post: operations["v1_categories_create"];
         delete?: never;
@@ -120,20 +120,20 @@ export interface paths {
         /**
          * @description CRUD de cadastro (RN05): grava quem criou/alterou, DELETE inativa e POST .../reactivate/ reativa.
          *
-         *     Aceita ?is_active=true|false na listagem.
+         *     Mostra só os ativos; ?is_active=false lista os inativos. Toda ação fica no registro de ações (RN15).
          */
         get: operations["v1_categories_retrieve"];
         /**
          * @description CRUD de cadastro (RN05): grava quem criou/alterou, DELETE inativa e POST .../reactivate/ reativa.
          *
-         *     Aceita ?is_active=true|false na listagem.
+         *     Mostra só os ativos; ?is_active=false lista os inativos. Toda ação fica no registro de ações (RN15).
          */
         put: operations["v1_categories_update"];
         post?: never;
         /**
          * @description CRUD de cadastro (RN05): grava quem criou/alterou, DELETE inativa e POST .../reactivate/ reativa.
          *
-         *     Aceita ?is_active=true|false na listagem.
+         *     Mostra só os ativos; ?is_active=false lista os inativos. Toda ação fica no registro de ações (RN15).
          */
         delete: operations["v1_categories_destroy"];
         options?: never;
@@ -141,7 +141,7 @@ export interface paths {
         /**
          * @description CRUD de cadastro (RN05): grava quem criou/alterou, DELETE inativa e POST .../reactivate/ reativa.
          *
-         *     Aceita ?is_active=true|false na listagem.
+         *     Mostra só os ativos; ?is_active=false lista os inativos. Toda ação fica no registro de ações (RN15).
          */
         patch: operations["v1_categories_partial_update"];
         trace?: never;
@@ -158,7 +158,7 @@ export interface paths {
         /**
          * @description CRUD de cadastro (RN05): grava quem criou/alterou, DELETE inativa e POST .../reactivate/ reativa.
          *
-         *     Aceita ?is_active=true|false na listagem.
+         *     Mostra só os ativos; ?is_active=false lista os inativos. Toda ação fica no registro de ações (RN15).
          */
         post: operations["v1_categories_reactivate_create"];
         delete?: never;
@@ -171,6 +171,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * @description Serializer de cadastro: a checagem de "já existe" também considera os inativos.
+         *
+         *     Sem isto, repetir o nome de um cadastro inativo passaria na validação e quebraria no banco (erro 500).
+         */
         Category: {
             readonly id: number;
             /** Nome */
@@ -188,6 +193,11 @@ export interface components {
              */
             readonly updated_at: string;
         };
+        /**
+         * @description Serializer de cadastro: a checagem de "já existe" também considera os inativos.
+         *
+         *     Sem isto, repetir o nome de um cadastro inativo passaria na validação e quebraria no banco (erro 500).
+         */
         CategoryRequest: {
             /** Nome */
             name: string;
@@ -235,6 +245,11 @@ export interface components {
             /** Nova senha */
             new_password: string;
         };
+        /**
+         * @description Serializer de cadastro: a checagem de "já existe" também considera os inativos.
+         *
+         *     Sem isto, repetir o nome de um cadastro inativo passaria na validação e quebraria no banco (erro 500).
+         */
         PatchedCategoryRequest: {
             /** Nome */
             name?: string;
