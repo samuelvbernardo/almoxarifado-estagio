@@ -9,7 +9,7 @@ Requisitos (RFs, RNs, RNFs): [documento de requisitos](https://claude.ai/code/ar
 
 1. **Saldo e custo médio só mudam pelo núcleo de estoque** (`apps/stock/services.py`), numa `transaction.atomic()` com o material travado por `select_for_update()`. Nenhuma outra parte do código altera `Material.balance` (saldo) ou `Material.average_cost` (custo médio) (RN01, RN02).
 2. **Movimentação, entrada e saída nunca são apagadas nem editadas** (RN03): o viewset delas não expõe `destroy` nem `update`, e no admin elas usam `ReadOnlyAdmin`.
-3. **Todo endpoint declara `permission_classes`** com `HasProfile(...)`. Esconder botão no front não é permissão (RNF07).
+3. **Todo endpoint declara `permission_classes`** com `HasProfile(...)`. A única exceção é `/auth/`: login, renovação e logout usam `AllowAny`, e `me` e `password` usam `IsAuthenticated`, porque valem para qualquer usuário logado. Esconder botão no front não é permissão (RNF07).
 4. **Código em inglês; texto que o usuário vê em português, dentro de `_()`** (`from django.utils.translation import gettext_lazy as _`). Sem arquivos `.po` para o nosso código. A única exceção é `backend/locale/`, com a tradução do tema do admin (unfold), que não traz a sua.
 5. **Mudou a API → rode `npm run types`** no front e faça commit do `src/types/api.ts`. A diferença nesse arquivo mostra no PR o que mudou na API.
 6. **Toda RN do cartão tem pelo menos um teste.**
