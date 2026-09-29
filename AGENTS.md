@@ -10,7 +10,7 @@ Requisitos (RFs, RNs, RNFs): [documento de requisitos](https://claude.ai/code/ar
 1. **Saldo e custo médio só mudam pelo núcleo de estoque** (`apps/stock/services.py`), numa `transaction.atomic()` com o material travado por `select_for_update()`. Nenhuma outra parte do código altera `Material.balance` (saldo) ou `Material.average_cost` (custo médio) (RN01, RN02).
 2. **Movimentação, entrada e saída nunca são apagadas nem editadas** (RN03): o viewset delas não expõe `destroy` nem `update`, e no admin elas usam `ReadOnlyAdmin`.
 3. **Todo endpoint declara `permission_classes`** com `HasProfile(...)`. Esconder botão no front não é permissão (RNF07).
-4. **Código em inglês; texto que o usuário vê em português, dentro de `_()`** (`from django.utils.translation import gettext_lazy as _`). Sem arquivos `.po`.
+4. **Código em inglês; texto que o usuário vê em português, dentro de `_()`** (`from django.utils.translation import gettext_lazy as _`). Sem arquivos `.po` para o nosso código. A única exceção é `backend/locale/`, com a tradução do tema do admin (unfold), que não traz a sua.
 5. **Mudou a API → rode `npm run types`** no front e faça commit do `src/types/api.ts`. A diferença nesse arquivo mostra no PR o que mudou na API.
 6. **Toda RN do cartão tem pelo menos um teste.**
 7. **Segredos só em `envs/*/.env.local` ou `.env.production`**, que não vão para o Git. Variável nova → acrescente também no `.env.example`.
@@ -71,6 +71,7 @@ Onde fica cada validação: **serializer** confere o formato, **service** confer
 | Números e datas | Quantidade `DecimalField(max_digits=12, decimal_places=3)`, dinheiro `(12, 2)`, custo médio `(14, 4)`. Decimais chegam ao front como texto. Fuso America/Sao_Paulo |
 | URLs | `/api/v1/<recurso>/` com barra no fim. Swagger em `/api/docs/`. Admin em `/admin/` (só o perfil Administrador) |
 | Login e bloqueio (RNF10) | A API e o admin passam pelo `LockoutBackend` (`apps/users/backends.py`): 5 senhas erradas seguidas bloqueiam o e-mail por 15 minutos nas duas portas |
+| Tradução do admin | Ao atualizar o `django-unfold`, textos novos podem aparecer em inglês. Instale o gettext no container (`apt-get install gettext`), rode `makemessages -l pt_BR` numa cópia do pacote para ver os textos novos, acrescente as traduções em `backend/locale/pt_BR/LC_MESSAGES/django.po` e rode `python manage.py compilemessages -l pt_BR`. Faça commit do `.po` e do `.mo` |
 | Erros técnicos | Vão para a saída padrão (`LOGGING` em `config/settings/base.py`), que a hospedagem guarda. Para registrar um aviso: `logging.getLogger(__name__).warning(...)` |
 | Imports | Sempre pelo caminho completo: `from apps.core.permissions import HasProfile`, `from apps.users.enums import Profile` |
 
