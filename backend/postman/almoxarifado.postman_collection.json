@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Almoxarifado API",
-    "description": "Coleção da API do Almoxarifado (backend Django).\n\n**Antes:** backend no ar (`npm run dev:all` ou `docker compose up -d`) e usuários de teste carregados (`docker compose exec backend python manage.py loaddata dev`).\n\n**Como usar:**\n1. Rode *1. Autenticação › Entrar como Administrador* (ou Almoxarife).\n2. Depois, qualquer requisição. Os cookies da sessão vão sozinhos, e o script da coleção envia o cabeçalho `X-CSRFToken` que o Django exige em toda requisição que altera dados.\n3. Para testar tudo de uma vez: botão direito na coleção › *Run collection*. As pastas estão na ordem certa; cada rodada cria uma categoria de teste.\n\nAs variáveis (endereço, e-mails, senha dos usuários de teste) ficam na aba *Variables* da coleção.",
+    "description": "Coleção da API do Almoxarifado (backend Django).\n\n**Antes:** backend no ar (`npm run dev:all` ou `docker compose up -d`) e usuários de teste carregados (`docker compose exec backend python manage.py loaddata dev`).\n\n**Como usar:**\n1. Rode *1. Autenticação › Entrar como Administrador* (ou Almoxarife).\n2. Depois, qualquer requisição. Os cookies da sessão vão sozinhos, e o script da coleção envia o cabeçalho `X-CSRFToken` que o Django exige em toda requisição que altera dados.\n3. Para testar tudo de uma vez: botão direito na coleção › *Run collection*. As pastas estão na ordem certa; cada rodada cria uma categoria de teste.\n\nAs variáveis (endereço, e-mails, senha dos usuários de teste) ficam na aba *Variables* da coleção. Todas começam com `almox` para não serem trocadas por variáveis de mesmo nome de um ambiente (environment) selecionado.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "event": [
@@ -11,7 +11,7 @@
         "type": "text/javascript",
         "exec": [
           "// O Django exige o token CSRF em toda requisição que altera dados; ele é guardado no login.",
-          "const token = pm.collectionVariables.get(\"csrftoken\");",
+          "const token = pm.collectionVariables.get(\"almoxCsrfToken\");",
           "if (token) pm.request.headers.upsert({ key: \"X-CSRFToken\", value: token });"
         ]
       }
@@ -19,37 +19,37 @@
   ],
   "variable": [
     {
-      "key": "baseUrl",
+      "key": "almoxBaseUrl",
       "value": "http://localhost:8000",
       "description": "Endereço do backend"
     },
     {
-      "key": "adminEmail",
+      "key": "almoxAdminEmail",
       "value": "admin@dev.local",
       "description": "Administrador de teste (loaddata dev)"
     },
     {
-      "key": "storekeeperEmail",
+      "key": "almoxStorekeeperEmail",
       "value": "almoxarife@dev.local",
       "description": "Almoxarife de teste (loaddata dev)"
     },
     {
-      "key": "password",
+      "key": "almoxPassword",
       "value": "senha-dev-123",
       "description": "Senha dos usuários de teste (a mesma do README)"
     },
     {
-      "key": "csrftoken",
+      "key": "almoxCsrfToken",
       "value": "",
       "description": "Preenchida pelo login"
     },
     {
-      "key": "categoryId",
+      "key": "almoxCategoryId",
       "value": "",
       "description": "Preenchida por Categorias › Cadastrar"
     },
     {
-      "key": "categoryName",
+      "key": "almoxCategoryName",
       "value": "",
       "description": "Preenchida por Categorias › Cadastrar"
     }
@@ -70,9 +70,9 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/login/",
+              "raw": "{{almoxBaseUrl}}/api/v1/auth/login/",
               "host": [
-                "{{baseUrl}}"
+                "{{almoxBaseUrl}}"
               ],
               "path": [
                 "api",
@@ -85,7 +85,7 @@
             "description": "Entra como **Administrador**. A resposta traz os dados do usuário e grava os cookies `access` (15 min), `refresh` (12 h) e `csrftoken`; o Postman guarda e reenvia os cookies sozinho, e o script da aba *Tests* guarda o `csrftoken` para as requisições que alteram dados.\n\n5 senhas erradas seguidas bloqueiam o e-mail por 15 minutos (RNF10).",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{password}}\"\n}",
+              "raw": "{\n  \"email\": \"{{almoxAdminEmail}}\",\n  \"password\": \"{{almoxPassword}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -102,7 +102,7 @@
                   "pm.test(\"entrou\", () => pm.response.to.have.status(200));",
                   "pm.test(\"perfil Administrador\", () => pm.expect(pm.response.json().profile_display).to.eql(\"Administrador\"));",
                   "// Guarda o token CSRF (cookie csrftoken) para as próximas requisições que alteram dados.",
-                  "pm.collectionVariables.set(\"csrftoken\", pm.cookies.get(\"csrftoken\"));"
+                  "pm.collectionVariables.set(\"almoxCsrfToken\", pm.cookies.get(\"csrftoken\"));"
                 ]
               }
             }
@@ -119,9 +119,9 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/login/",
+              "raw": "{{almoxBaseUrl}}/api/v1/auth/login/",
               "host": [
-                "{{baseUrl}}"
+                "{{almoxBaseUrl}}"
               ],
               "path": [
                 "api",
@@ -134,7 +134,7 @@
             "description": "Entra como **Almoxarife**. A resposta traz os dados do usuário e grava os cookies `access` (15 min), `refresh` (12 h) e `csrftoken`; o Postman guarda e reenvia os cookies sozinho, e o script da aba *Tests* guarda o `csrftoken` para as requisições que alteram dados.\n\n5 senhas erradas seguidas bloqueiam o e-mail por 15 minutos (RNF10).",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"{{storekeeperEmail}}\",\n  \"password\": \"{{password}}\"\n}",
+              "raw": "{\n  \"email\": \"{{almoxStorekeeperEmail}}\",\n  \"password\": \"{{almoxPassword}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -151,7 +151,7 @@
                   "pm.test(\"entrou\", () => pm.response.to.have.status(200));",
                   "pm.test(\"perfil Almoxarife\", () => pm.expect(pm.response.json().profile_display).to.eql(\"Almoxarife\"));",
                   "// Guarda o token CSRF (cookie csrftoken) para as próximas requisições que alteram dados.",
-                  "pm.collectionVariables.set(\"csrftoken\", pm.cookies.get(\"csrftoken\"));"
+                  "pm.collectionVariables.set(\"almoxCsrfToken\", pm.cookies.get(\"csrftoken\"));"
                 ]
               }
             }
@@ -163,9 +163,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/me/",
+              "raw": "{{almoxBaseUrl}}/api/v1/auth/me/",
               "host": [
-                "{{baseUrl}}"
+                "{{almoxBaseUrl}}"
               ],
               "path": [
                 "api",
@@ -196,9 +196,9 @@
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/refresh/",
+              "raw": "{{almoxBaseUrl}}/api/v1/auth/refresh/",
               "host": [
-                "{{baseUrl}}"
+                "{{almoxBaseUrl}}"
               ],
               "path": [
                 "api",
@@ -233,9 +233,9 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/password/",
+              "raw": "{{almoxBaseUrl}}/api/v1/auth/password/",
               "host": [
-                "{{baseUrl}}"
+                "{{almoxBaseUrl}}"
               ],
               "path": [
                 "api",
@@ -248,7 +248,7 @@
             "description": "Mostra a regra de senha forte recusando uma senha fraca, no formato único de erro (`{\"message\": ..., \"fields\": {\"new_password\": [...]}}`).\n\nPara trocar de verdade, use uma senha com 8+ caracteres, maiúscula, minúscula e caractere especial. Cuidado: isso muda a senha do usuário de teste e encerra as outras sessões dele; para voltar à senha do README, rode `docker compose exec backend python manage.py loaddata dev`.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"current_password\": \"{{password}}\",\n  \"new_password\": \"fraca\"\n}",
+              "raw": "{\n  \"current_password\": \"{{almoxPassword}}\",\n  \"new_password\": \"fraca\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -281,9 +281,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/categories/",
+              "raw": "{{almoxBaseUrl}}/api/v1/categories/",
               "host": [
-                "{{baseUrl}}"
+                "{{almoxBaseUrl}}"
               ],
               "path": [
                 "api",
@@ -333,9 +333,9 @@
             "method": "OPTIONS",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/categories/",
+              "raw": "{{almoxBaseUrl}}/api/v1/categories/",
               "host": [
-                "{{baseUrl}}"
+                "{{almoxBaseUrl}}"
               ],
               "path": [
                 "api",
@@ -370,9 +370,9 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/categories/",
+              "raw": "{{almoxBaseUrl}}/api/v1/categories/",
               "host": [
-                "{{baseUrl}}"
+                "{{almoxBaseUrl}}"
               ],
               "path": [
                 "api",
@@ -399,8 +399,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"cadastrou\", () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set(\"categoryId\", pm.response.json().id);",
-                  "pm.collectionVariables.set(\"categoryName\", pm.response.json().name);"
+                  "pm.collectionVariables.set(\"almoxCategoryId\", pm.response.json().id);",
+                  "pm.collectionVariables.set(\"almoxCategoryName\", pm.response.json().name);"
                 ]
               }
             }
@@ -417,9 +417,9 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/categories/",
+              "raw": "{{almoxBaseUrl}}/api/v1/categories/",
               "host": [
-                "{{baseUrl}}"
+                "{{almoxBaseUrl}}"
               ],
               "path": [
                 "api",
@@ -431,7 +431,7 @@
             "description": "Mostra a validação de nome único e o formato único de erro da API.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"{{categoryName}}\"\n}",
+              "raw": "{\n  \"name\": \"{{almoxCategoryName}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -458,15 +458,15 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/categories/{{categoryId}}/",
+              "raw": "{{almoxBaseUrl}}/api/v1/categories/{{almoxCategoryId}}/",
               "host": [
-                "{{baseUrl}}"
+                "{{almoxBaseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
                 "categories",
-                "{{categoryId}}",
+                "{{almoxCategoryId}}",
                 ""
               ]
             },
@@ -495,15 +495,15 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/categories/{{categoryId}}/",
+              "raw": "{{almoxBaseUrl}}/api/v1/categories/{{almoxCategoryId}}/",
               "host": [
-                "{{baseUrl}}"
+                "{{almoxBaseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
                 "categories",
-                "{{categoryId}}",
+                "{{almoxCategoryId}}",
                 ""
               ]
             },
@@ -525,7 +525,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"alterou\", () => pm.response.to.have.status(200));",
-                  "pm.collectionVariables.set(\"categoryName\", pm.response.json().name);"
+                  "pm.collectionVariables.set(\"almoxCategoryName\", pm.response.json().name);"
                 ]
               }
             }
@@ -542,15 +542,15 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/categories/{{categoryId}}/",
+              "raw": "{{almoxBaseUrl}}/api/v1/categories/{{almoxCategoryId}}/",
               "host": [
-                "{{baseUrl}}"
+                "{{almoxBaseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
                 "categories",
-                "{{categoryId}}",
+                "{{almoxCategoryId}}",
                 ""
               ]
             },
@@ -572,7 +572,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"alterou\", () => pm.response.to.have.status(200));",
-                  "pm.collectionVariables.set(\"categoryName\", pm.response.json().name);"
+                  "pm.collectionVariables.set(\"almoxCategoryName\", pm.response.json().name);"
                 ]
               }
             }
@@ -584,15 +584,15 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/categories/{{categoryId}}/",
+              "raw": "{{almoxBaseUrl}}/api/v1/categories/{{almoxCategoryId}}/",
               "host": [
-                "{{baseUrl}}"
+                "{{almoxBaseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
                 "categories",
-                "{{categoryId}}",
+                "{{almoxCategoryId}}",
                 ""
               ]
             },
@@ -616,9 +616,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/categories/?is_active=false&search={{categoryName}}",
+              "raw": "{{almoxBaseUrl}}/api/v1/categories/?is_active=false&search={{almoxCategoryName}}",
               "host": [
-                "{{baseUrl}}"
+                "{{almoxBaseUrl}}"
               ],
               "path": [
                 "api",
@@ -634,7 +634,7 @@
                 },
                 {
                   "key": "search",
-                  "value": "{{categoryName}}",
+                  "value": "{{almoxCategoryName}}",
                   "description": "A categoria desta rodada"
                 }
               ]
@@ -650,7 +650,7 @@
                   "pm.test(\"listou\", () => pm.response.to.have.status(200));",
                   "pm.test(\"a categoria inativada está aqui\", () => {",
                   "    const ids = pm.response.json().results.map((c) => c.id);",
-                  "    pm.expect(ids).to.include(Number(pm.collectionVariables.get(\"categoryId\")));",
+                  "    pm.expect(ids).to.include(Number(pm.collectionVariables.get(\"almoxCategoryId\")));",
                   "});"
                 ]
               }
@@ -663,15 +663,15 @@
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/categories/{{categoryId}}/reactivate/",
+              "raw": "{{almoxBaseUrl}}/api/v1/categories/{{almoxCategoryId}}/reactivate/",
               "host": [
-                "{{baseUrl}}"
+                "{{almoxBaseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
                 "categories",
-                "{{categoryId}}",
+                "{{almoxCategoryId}}",
                 "reactivate",
                 ""
               ]
@@ -695,7 +695,7 @@
     },
     {
       "name": "3. Documentação",
-      "description": "O Swagger, com todos os endpoints, fica em {{baseUrl}}/api/docs/ (abra no navegador).",
+      "description": "O Swagger, com todos os endpoints, fica em {{almoxBaseUrl}}/api/docs/ (abra no navegador).",
       "item": [
         {
           "name": "Esquema OpenAPI",
@@ -703,9 +703,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/schema/?format=json",
+              "raw": "{{almoxBaseUrl}}/api/schema/?format=json",
               "host": [
-                "{{baseUrl}}"
+                "{{almoxBaseUrl}}"
               ],
               "path": [
                 "api",
@@ -745,9 +745,9 @@
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/logout/",
+              "raw": "{{almoxBaseUrl}}/api/v1/auth/logout/",
               "host": [
-                "{{baseUrl}}"
+                "{{almoxBaseUrl}}"
               ],
               "path": [
                 "api",

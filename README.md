@@ -303,7 +303,7 @@ A coleção fica em [`backend/postman/almoxarifado.postman_collection.json`](bac
 2. Com o backend no ar, rode **1. Autenticação › Entrar como Administrador** (ou Almoxarife).
 3. Depois disso, qualquer requisição funciona. Os cookies da sessão vão sozinhos, e um script da coleção envia o cabeçalho `X-CSRFToken`, que o Django exige em toda requisição que altera dados.
 
-Para conferir a API inteira de uma vez: botão direito na coleção → **Run collection**. As pastas já estão na ordem certa, e cada rodada cria uma categoria de teste. O endereço, os e-mails e a senha dos usuários de teste ficam na aba **Variables** da coleção.
+Para conferir a API inteira de uma vez: botão direito na coleção → **Run collection**. As pastas já estão na ordem certa, e cada rodada cria uma categoria de teste. O endereço, os e-mails e a senha dos usuários de teste ficam na aba **Variables** da coleção. Todas começam com `almox` (`almoxBaseUrl`, `almoxPassword`…): no Postman, a variável de um ambiente (environment) selecionado tem prioridade sobre a da coleção, e um `password` de outro projeto trocaria a senha do login.
 
 Ao criar um endpoint novo, acrescente-o na coleção e exporte o arquivo de novo (**Export** → Collection v2.1) por cima deste.
 
