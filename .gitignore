@@ -9,3 +9,7 @@ node_modules/
 .next/
 next-env.d.ts
 *.tsbuildinfo
+
+# O next dev recria estes dois quando roda dentro de um agente de IA; as regras do projeto ficam no AGENTS.md da raiz.
+frontend/AGENTS.md
+frontend/CLAUDE.md
