@@ -1,0 +1,777 @@
+{
+  "info": {
+    "name": "Almoxarifado API",
+    "description": "Coleção da API do Almoxarifado (backend Django).\n\n**Antes:** backend no ar (`npm run dev:all` ou `docker compose up -d`) e usuários de teste carregados (`docker compose exec backend python manage.py loaddata dev`).\n\n**Como usar:**\n1. Rode *1. Autenticação › Entrar como Administrador* (ou Almoxarife).\n2. Depois, qualquer requisição. Os cookies da sessão vão sozinhos, e o script da coleção envia o cabeçalho `X-CSRFToken` que o Django exige em toda requisição que altera dados.\n3. Para testar tudo de uma vez: botão direito na coleção › *Run collection*. As pastas estão na ordem certa; cada rodada cria uma categoria de teste.\n\nAs variáveis (endereço, e-mails, senha dos usuários de teste) ficam na aba *Variables* da coleção. Todas começam com `almox` para não serem trocadas por variáveis de mesmo nome de um ambiente (environment) selecionado.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// O Django exige o token CSRF em toda requisição que altera dados; ele é guardado no login.",
+          "const token = pm.collectionVariables.get(\"almoxCsrfToken\");",
+          "if (token) pm.request.headers.upsert({ key: \"X-CSRFToken\", value: token });"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "almoxBaseUrl",
+      "value": "http://localhost:8000",
+      "description": "Endereço do backend"
+    },
+    {
+      "key": "almoxAdminEmail",
+      "value": "admin@dev.local",
+      "description": "Administrador de teste (loaddata dev)"
+    },
+    {
+      "key": "almoxStorekeeperEmail",
+      "value": "almoxarife@dev.local",
+      "description": "Almoxarife de teste (loaddata dev)"
+    },
+    {
+      "key": "almoxPassword",
+      "value": "senha-dev-123",
+      "description": "Senha dos usuários de teste (a mesma do README)"
+    },
+    {
+      "key": "almoxCsrfToken",
+      "value": "",
+      "description": "Preenchida pelo login"
+    },
+    {
+      "key": "almoxCategoryId",
+      "value": "",
+      "description": "Preenchida por Categorias › Cadastrar"
+    },
+    {
+      "key": "almoxCategoryName",
+      "value": "",
+      "description": "Preenchida por Categorias › Cadastrar"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Autenticação",
+      "description": "Rode um dos dois *Entrar* antes de tudo. A sessão fica nos cookies do Postman.",
+      "item": [
+        {
+          "name": "Entrar como Administrador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/auth/login/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login",
+                ""
+              ]
+            },
+            "description": "Entra como **Administrador**. A resposta traz os dados do usuário e grava os cookies `access` (15 min), `refresh` (12 h) e `csrftoken`; o Postman guarda e reenvia os cookies sozinho, e o script da aba *Tests* guarda o `csrftoken` para as requisições que alteram dados.\n\n5 senhas erradas seguidas bloqueiam o e-mail por 15 minutos (RNF10).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{almoxAdminEmail}}\",\n  \"password\": \"{{almoxPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"entrou\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"perfil Administrador\", () => pm.expect(pm.response.json().profile_display).to.eql(\"Administrador\"));",
+                  "// Guarda o token CSRF (cookie csrftoken) para as próximas requisições que alteram dados.",
+                  "pm.collectionVariables.set(\"almoxCsrfToken\", pm.cookies.get(\"csrftoken\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Entrar como Almoxarife",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/auth/login/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login",
+                ""
+              ]
+            },
+            "description": "Entra como **Almoxarife**. A resposta traz os dados do usuário e grava os cookies `access` (15 min), `refresh` (12 h) e `csrftoken`; o Postman guarda e reenvia os cookies sozinho, e o script da aba *Tests* guarda o `csrftoken` para as requisições que alteram dados.\n\n5 senhas erradas seguidas bloqueiam o e-mail por 15 minutos (RNF10).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{almoxStorekeeperEmail}}\",\n  \"password\": \"{{almoxPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"entrou\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"perfil Almoxarife\", () => pm.expect(pm.response.json().profile_display).to.eql(\"Almoxarife\"));",
+                  "// Guarda o token CSRF (cookie csrftoken) para as próximas requisições que alteram dados.",
+                  "pm.collectionVariables.set(\"almoxCsrfToken\", pm.cookies.get(\"csrftoken\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Quem sou eu",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/auth/me/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me",
+                ""
+              ]
+            },
+            "description": "Dados de quem está logado: id, e-mail, nome e perfil."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"logado\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"traz o perfil\", () => pm.expect(pm.response.json()).to.have.property(\"profile\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Renovar a sessão",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/auth/refresh/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "refresh",
+                ""
+              ]
+            },
+            "description": "Gera um novo cookie `access` a partir do `refresh`. O front faz isso sozinho quando recebe 401."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"renovou\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Trocar a senha (exemplo recusado pela RNF14)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/auth/password/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "password",
+                ""
+              ]
+            },
+            "description": "Mostra a regra de senha forte recusando uma senha fraca, no formato único de erro (`{\"message\": ..., \"fields\": {\"new_password\": [...]}}`).\n\nPara trocar de verdade, use uma senha com 8+ caracteres, maiúscula, minúscula e caractere especial. Cuidado: isso muda a senha do usuário de teste e encerra as outras sessões dele; para voltar à senha do README, rode `docker compose exec backend python manage.py loaddata dev`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"{{almoxPassword}}\",\n  \"new_password\": \"fraca\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"recusou a senha fraca\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"erro no campo new_password\", () => pm.expect(pm.response.json().fields).to.have.property(\"new_password\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Categorias",
+      "description": "Cadastro de categorias, o exemplo completo de cadastro (soft delete, RN05). Os dois perfis podem usar. Rodando a pasta em ordem, as requisições usam a categoria criada em *Cadastrar*.",
+      "item": [
+        {
+          "name": "Listar",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/categories/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Busca pelo nome",
+                  "disabled": true
+                },
+                {
+                  "key": "is_active",
+                  "value": "false",
+                  "description": "`false` lista as inativas",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Página",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Lista paginada (20 por página) só com as ativas. Resposta: `{count, next, previous, results}`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"listou\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"paginada\", () => pm.expect(pm.response.json()).to.have.property(\"results\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nomes dos campos (OPTIONS)",
+          "request": {
+            "method": "OPTIONS",
+            "header": [],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/categories/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories",
+                ""
+              ]
+            },
+            "description": "Os nomes dos campos em português (`labels`, vindos do `verbose_name`). É daqui que o front tira os títulos das telas."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"respondeu\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"traz os labels\", () => pm.expect(pm.response.json().labels.name).to.eql(\"Nome\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cadastrar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/categories/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories",
+                ""
+              ]
+            },
+            "description": "Cria uma categoria com nome único (usa a hora atual). Guarda o `id` e o nome para as próximas requisições.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Categoria Postman {{$timestamp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"cadastrou\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"almoxCategoryId\", pm.response.json().id);",
+                  "pm.collectionVariables.set(\"almoxCategoryName\", pm.response.json().name);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cadastrar com nome repetido (exemplo de erro)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/categories/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories",
+                ""
+              ]
+            },
+            "description": "Mostra a validação de nome único e o formato único de erro da API.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{almoxCategoryName}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"recusou o nome repetido\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"erro no campo name\", () => pm.expect(pm.response.json().fields).to.have.property(\"name\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detalhar",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/categories/{{almoxCategoryId}}/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories",
+                "{{almoxCategoryId}}",
+                ""
+              ]
+            },
+            "description": "Uma categoria, com quem criou/alterou e quando (RN05)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"achou\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Alterar um campo (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/categories/{{almoxCategoryId}}/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories",
+                "{{almoxCategoryId}}",
+                ""
+              ]
+            },
+            "description": "Altera só os campos enviados. A alteração entra no registro de ações (RN15).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Categoria Postman alterada {{$timestamp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"alterou\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"almoxCategoryName\", pm.response.json().name);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Alterar tudo (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/categories/{{almoxCategoryId}}/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories",
+                "{{almoxCategoryId}}",
+                ""
+              ]
+            },
+            "description": "Substitui todos os campos editáveis de uma vez.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Categoria Postman substituída {{$timestamp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"alterou\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"almoxCategoryName\", pm.response.json().name);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inativar (DELETE)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/categories/{{almoxCategoryId}}/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories",
+                "{{almoxCategoryId}}",
+                ""
+              ]
+            },
+            "description": "Não apaga: inativa (RN05). A categoria some das listas e pode ser reativada."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"inativou\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar inativas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/categories/?is_active=false&search={{almoxCategoryName}}",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "is_active",
+                  "value": "false",
+                  "description": "Só as inativas"
+                },
+                {
+                  "key": "search",
+                  "value": "{{almoxCategoryName}}",
+                  "description": "A categoria desta rodada"
+                }
+              ]
+            },
+            "description": "Com `?is_active=false`, a lista traz só as inativas."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"listou\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"a categoria inativada está aqui\", () => {",
+                  "    const ids = pm.response.json().results.map((c) => c.id);",
+                  "    pm.expect(ids).to.include(Number(pm.collectionVariables.get(\"almoxCategoryId\")));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reativar",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/categories/{{almoxCategoryId}}/reactivate/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories",
+                "{{almoxCategoryId}}",
+                "reactivate",
+                ""
+              ]
+            },
+            "description": "Volta a categoria inativa para as listas."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"reativou\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"ativa de novo\", () => pm.expect(pm.response.json().is_active).to.be.true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Documentação",
+      "description": "O Swagger, com todos os endpoints, fica em {{almoxBaseUrl}}/api/docs/ (abra no navegador).",
+      "item": [
+        {
+          "name": "Esquema OpenAPI",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/schema/?format=json",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "schema",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "format",
+                  "value": "json",
+                  "description": "JSON em vez de YAML"
+                }
+              ]
+            },
+            "description": "O esquema completo da API. É dele que o `npm run types` gera os tipos do front, e dá para importá-lo no Postman."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"respondeu\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Sair",
+      "item": [
+        {
+          "name": "Sair",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/auth/logout/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout",
+                ""
+              ]
+            },
+            "description": "Invalida o `refresh` e apaga os cookies da sessão. Exige o token CSRF, que o script da coleção envia sozinho."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"saiu\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

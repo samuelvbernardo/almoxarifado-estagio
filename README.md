@@ -18,10 +18,11 @@ Sistema web de controle de estoque do almoxarifado central: cadastros, entradas,
 4. [Arquitetura](#arquitetura)
 5. [Estrutura de pastas](#estrutura-de-pastas)
 6. [Comandos do dia a dia](#comandos-do-dia-a-dia)
-7. [Variáveis de ambiente](#variáveis-de-ambiente)
-8. [Fluxo de trabalho no Git](#fluxo-de-trabalho-no-git)
-9. [Problemas comuns](#problemas-comuns)
-10. [Produção](#produção)
+7. [Testar a API no Postman](#testar-a-api-no-postman)
+8. [Variáveis de ambiente](#variáveis-de-ambiente)
+9. [Fluxo de trabalho no Git](#fluxo-de-trabalho-no-git)
+10. [Problemas comuns](#problemas-comuns)
+11. [Produção](#produção)
 
 ## Tecnologias
 
@@ -264,6 +265,7 @@ almoxarifado/
 │   │   ├── settings/         base.py, development.py, production.py
 │   │   └── router/           monta /api/v1/ juntando o router de cada app
 │   ├── locale/               tradução do tema do admin
+│   ├── postman/              coleção do Postman com os endpoints da API
 │   ├── requirements/         base.txt, development.txt (+ testes), production.txt (+ gunicorn)
 │   └── Dockerfile
 ├── frontend/                 Next.js + TypeScript
@@ -292,6 +294,18 @@ Rode da raiz do projeto:
 | Ver o log do backend | `docker compose logs -f backend` |
 | Abrir o shell do Django | `docker compose exec backend python manage.py shell` |
 | Parar banco e backend | `docker compose stop` |
+
+## Testar a API no Postman
+
+A coleção fica em [`backend/postman/almoxarifado.postman_collection.json`](backend/postman/almoxarifado.postman_collection.json), com todos os endpoints e um teste em cada requisição.
+
+1. No Postman: **Import** → escolha o arquivo.
+2. Com o backend no ar, rode **1. Autenticação › Entrar como Administrador** (ou Almoxarife).
+3. Depois disso, qualquer requisição funciona. Os cookies da sessão vão sozinhos, e um script da coleção envia o cabeçalho `X-CSRFToken`, que o Django exige em toda requisição que altera dados.
+
+Para conferir a API inteira de uma vez: botão direito na coleção → **Run collection**. As pastas já estão na ordem certa, e cada rodada cria uma categoria de teste. O endereço, os e-mails e a senha dos usuários de teste ficam na aba **Variables** da coleção. Todas começam com `almox` (`almoxBaseUrl`, `almoxPassword`…): no Postman, a variável de um ambiente (environment) selecionado tem prioridade sobre a da coleção, e um `password` de outro projeto trocaria a senha do login.
+
+Ao criar um endpoint novo, acrescente-o na coleção e exporte o arquivo de novo (**Export** → Collection v2.1) por cima deste.
 
 ## Variáveis de ambiente
 
