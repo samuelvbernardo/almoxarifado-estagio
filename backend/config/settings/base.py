@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     "apps.materials",
     "apps.suppliers",
     "apps.stock",
+    "apps.logs",
 ]
 
 MIDDLEWARE = [

@@ -40,13 +40,13 @@ class AuthViewSet(viewsets.ViewSet):
         serializer.is_valid(raise_exception=True)
         email = serializer.validated_data["email"].lower()
 
-        # O bloqueio (RNF10) é aplicado no backend de autenticação; aqui só vira uma mensagem com o horário.
+        # O bloqueio (RNF10) e o registro da tentativa (RN16) ficam no backend de autenticação;
+        # aqui só se escolhe a mensagem, conforme o e-mail já estava bloqueado antes desta tentativa.
         until = locked_until(email)
-        if until:
+        user = authenticate(request, email=email, password=serializer.validated_data["password"])
+        if user is None and until:
             hour = timezone.localtime(until).strftime("%H:%M")
             raise Throttled(detail=_("Muitas tentativas com senha errada. Tente de novo às %(hora)s.") % {"hora": hour})
-
-        user = authenticate(request, email=email, password=serializer.validated_data["password"])
         if user is None:
             raise ValidationError(_("E-mail ou senha incorretos."))
 

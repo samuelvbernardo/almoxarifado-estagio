@@ -39,7 +39,8 @@ backend/
 │   ├── sectors/         Sector (destino das saídas)
 │   ├── materials/       Category (o exemplo) e Material
 │   ├── suppliers/       Supplier
-│   └── stock/           StockMovement, StockEntry, StockExit, o núcleo (services.py) e as consultas e relatórios (selectors.py)
+│   ├── stock/           StockMovement, StockEntry, StockExit, o núcleo (services.py) e as consultas e relatórios (selectors.py)
+│   └── logs/            registro de ações (RN15) e de acessos (RN16), consultados no admin
 └── requirements/        base.txt, development.txt (+ testes), production.txt (+ gunicorn)
 ```
 
@@ -70,6 +71,7 @@ Onde fica cada validação: **serializer** confere o formato, **service** confer
 | Labels | O front lê o nome dos campos pelo `OPTIONS` do endpoint (vem do `verbose_name`). Para mostrar o texto de uma escolha numa resposta: `reason_display = serializers.CharField(source="get_reason_display", read_only=True)` |
 | Números e datas | Quantidade `DecimalField(max_digits=12, decimal_places=3)`, dinheiro `(12, 2)`, custo médio `(14, 4)`. Decimais chegam ao front como texto. Fuso America/Sao_Paulo |
 | URLs | `/api/v1/<recurso>/` com barra no fim. Swagger em `/api/docs/`. Admin em `/admin/` (só o perfil Administrador) |
+| Registros (RN15, RN16) | Ações em cadastro entram sozinhas no registro de ações (`SoftDeleteModelViewSet` e `SoftDeleteAdmin` gravam). Se um service alterar um cadastro, chame `record_action` de `apps/logs/services.py`. Cada tentativa de login entra no registro de acessos pelo `LockoutBackend`. Nenhum dos dois se edita ou apaga |
 | Login e bloqueio (RNF10) | A API e o admin passam pelo `LockoutBackend` (`apps/users/backends.py`): 5 senhas erradas seguidas bloqueiam o e-mail por 15 minutos nas duas portas |
 | Tradução do admin | Ao atualizar o `django-unfold`, textos novos podem aparecer em inglês. Instale o gettext no container (`apt-get install gettext`), rode `makemessages -l pt_BR` numa cópia do pacote para ver os textos novos, acrescente as traduções em `backend/locale/pt_BR/LC_MESSAGES/django.po` e rode `python manage.py compilemessages -l pt_BR`. Faça commit do `.po` e do `.mo` |
 | Erros técnicos | Vão para a saída padrão (`LOGGING` em `config/settings/base.py`), que a hospedagem guarda. Para registrar um aviso: `logging.getLogger(__name__).warning(...)` |
@@ -111,6 +113,7 @@ frontend/src/
 
 | Requisito | Código | App |
 |---|---|---|
+| Registro de ações, Registro de acessos | `ActionLog` (histórico do admin do Django), `AccessLog` | logs |
 | Usuário; perfis Administrador, Almoxarife | `User`; `Profile.ADMIN`, `STOREKEEPER` | users |
 | Setor (destino da saída) | `Sector` | sectors |
 | Categoria, Material | `Category`, `Material` | materials |
