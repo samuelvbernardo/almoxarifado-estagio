@@ -23,8 +23,9 @@ export async function api<T>(path: string, init: RequestInit = {}, retry = true)
     const refreshed = await fetch("/api/v1/auth/refresh/", { method: "POST" });
     if (refreshed.ok) return api<T>(path, init, false);
     // Recarrega de propósito: sair da sessão limpa todo o estado da tela.
+    // Quem já está no /login não recarrega: voltaria para a mesma página sem parar.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.href = "/login";
+    if (window.location.pathname !== "/login") window.location.href = "/login";
   }
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
