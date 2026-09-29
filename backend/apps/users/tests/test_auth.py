@@ -92,3 +92,14 @@ def test_senha_nova_precisa_ter_8_caracteres_maiuscula_minuscula_e_especial(user
 
     assert response.status_code == 400
     assert "new_password" in response.data["fields"]
+
+
+def test_logout_exige_csrf(user):
+    """Sem isso, qualquer site conseguiria derrubar a sessão de quem o visitasse."""
+    client = APIClient(enforce_csrf_checks=True)
+    login(client)
+
+    assert client.post("/api/v1/auth/logout/").status_code == 403
+
+    client.credentials(HTTP_X_CSRFTOKEN=client.cookies["csrftoken"].value)
+    assert client.post("/api/v1/auth/logout/").status_code == 204

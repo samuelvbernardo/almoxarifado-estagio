@@ -5,6 +5,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema
 from rest_framework import viewsets
+from rest_framework.authentication import SessionAuthentication
 from rest_framework.decorators import action
 from rest_framework.exceptions import AuthenticationFailed, Throttled, ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -77,6 +78,9 @@ class AuthViewSet(viewsets.ViewSet):
     @extend_schema(request=None, responses={204: None})
     @action(detail=False, methods=["post"], authentication_classes=[], permission_classes=[AllowAny])
     def logout(self, request):
+        # Sem autenticação aqui (o access pode já ter expirado), ninguém confere o CSRF sozinho;
+        # sem esta linha, qualquer site conseguiria derrubar a sessão de quem o visitasse.
+        SessionAuthentication().enforce_csrf(request)
         raw_refresh = request.COOKIES.get(REFRESH_COOKIE)
         if raw_refresh:
             try:
