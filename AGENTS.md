@@ -90,7 +90,7 @@ frontend/src/
 │   ├── api.ts            cliente: api<T>(), ApiError, CSRF, renovação da sessão
 │   ├── labels.ts         useLabels()
 │   └── <recurso>.ts      hooks do TanStack Query do recurso (ex.: categories.ts)
-├── types/api.ts          gerado por `npm run types`; não edite à mão
+├── types/api.ts          tipos da API, gerados por `npm run types`; não edite à mão (veja abaixo)
 └── utils/                funções sem estado: cn.ts, form.ts (applyApiErrors)
 ```
 
@@ -100,6 +100,42 @@ frontend/src/
 - Situação e status sempre em texto, não só cor (RNF02). Tudo precisa funcionar só com teclado (RNF01): use `<button>`, `<a>`, `<select>` e `Field`, nunca `div` clicável.
 - Decimais da API são texto: formate com `Intl.NumberFormat("pt-BR")`.
 - Variáveis de ambiente ficam em `envs/frontend/` (o `next.config.ts` carrega o arquivo certo).
+
+### Tipos da API (`types/api.ts`)
+
+**Os tipos de tudo que a API recebe e devolve são gerados a partir dos serializers do backend. Nunca escreva à mão o formato de um objeto da API.** Quem define os campos é o serializer; o front só aponta para o tipo gerado.
+
+```
+serializer (backend) → OpenAPI (/api/schema/) → npm run types → types/api.ts → services/ → features/
+```
+
+Como cada coisa do backend aparece no `api.ts`:
+
+| No backend | No `api.ts` |
+|---|---|
+| Serializer de Categoria | Três tipos em `components["schemas"]`: `Category` (o que a API devolve), `CategoryRequest` (o que se envia no POST e no PUT) e `PatchedCategoryRequest` (o que se envia no PATCH, tudo opcional) |
+| Campo `read_only` | `readonly`, e fica fora dos tipos `...Request` |
+| `verbose_name` do campo | Comentário no campo (`/** Nome */`) |
+| `choices` de um `enums.py` | Tipo fechado: `ProfileEnum = "ADMIN" \| "STOREKEEPER"` |
+| Paginação | `PaginatedCategoryList`: `{count, next, previous, results}` |
+| Data, hora e decimal | `string` (o JSON não tem esses tipos) |
+| URLs e métodos | `paths` e `operations`: parâmetros, corpo e resposta de cada chamada |
+
+**A geração não é automática: você roda o comando.** Sempre que mudar um serializer, um endpoint ou um enum:
+
+1. Com o backend no ar, rode `npm run types` na pasta `frontend` (ou `npm --prefix frontend run types` na raiz).
+2. Corrija os erros de tipo que aparecerem no front: são os lugares que precisam acompanhar a mudança.
+3. Faça commit do `api.ts` junto com a mudança (regra 5). A diferença nele mostra no PR o que mudou na API.
+
+Se o passo 1 for esquecido, a CI acusa: a etapa **Tipos da API atualizados** gera o arquivo de novo a partir do backend e falha se ele estiver diferente do commitado.
+
+Para usar, o `services/<recurso>.ts` dá um nome curto ao tipo gerado, e as telas importam esse nome:
+
+```ts
+export type Category = components["schemas"]["Category"];
+```
+
+O que continua escrito à mão, ou deduzido pelo TypeScript: as props dos componentes, os valores dos formulários (`z.infer<typeof schema>`) e o estado local das telas.
 
 ## Passo a passo de um cadastro novo (ex.: Fornecedor, RF06)
 

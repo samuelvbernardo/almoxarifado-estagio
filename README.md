@@ -253,7 +253,9 @@ flowchart LR
 | `components/` | Peças visuais reutilizáveis (`ui/` vem do shadcn) |
 | `utils/` | Funções sem estado, como levar os erros da API para os campos do formulário |
 
-Os nomes dos campos nas telas vêm da própria API (o `verbose_name` de cada campo no Django), então são escritos uma vez só, no backend.
+**Os tipos da API são gerados, não escritos à mão.** O `npm run types` lê o OpenAPI do backend e gera o `types/api.ts` com o formato de tudo que a API recebe e devolve, a partir dos serializers. Quando um campo muda no backend, basta rodar o comando de novo, e o TypeScript aponta cada lugar do front que precisa acompanhar. A geração não é automática: rode o comando sempre que mudar a API. Se alguém esquecer, a CI acusa no pull request. Como cada coisa do backend vira tipo está no [AGENTS.md](AGENTS.md#tipos-da-api-typesapits).
+
+Os nomes dos campos nas telas também vêm da própria API (o `verbose_name` de cada campo no Django), então são escritos uma vez só, no backend.
 
 ## Estrutura de pastas
 
@@ -273,7 +275,7 @@ almoxarifado/
 ├── envs/                     variáveis de ambiente (só os .env.example vão para o Git)
 │   ├── backend/
 │   └── frontend/
-├── .github/workflows/ci.yml  CI: testes, migrations, OpenAPI, lint e build
+├── .github/workflows/ci.yml  CI: testes, migrations, OpenAPI, tipos da API, lint e build
 ├── docker-compose.yml        banco e backend
 ├── package.json              só o atalho npm run dev:all
 ├── AGENTS.md                 convenções do projeto
@@ -347,7 +349,7 @@ gitGraph
 2. Faça commits no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/): `feat(fornecedores): validar CNPJ`.
 3. Abra o pull request para a `dev`. A CI roda sozinha:
    - **backend:** migrations esquecidas, OpenAPI sem avisos e `pytest`;
-   - **frontend:** `lint` e `build`, que também confere os tipos.
+   - **frontend:** `src/types/api.ts` igual ao que o backend gera, `lint` e `build`, que também confere os tipos.
 4. Com a CI verde, faça o merge. A `dev` vai para a `main` quando o épico é validado.
 
 A `main` e a `dev` são protegidas no GitHub: só recebem código por pull request com a CI passando.
