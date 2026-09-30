@@ -356,13 +356,13 @@ gitGraph
     merge dev id: "épico validado"
 ```
 
-1. Cada parte do cartão tem a sua branch, criada a partir da `dev`: `feature/RF06-fornecedores-api` (Back), `feature/RF06-fornecedores-tela` (Front) e `feature/RF06-fornecedores-testes` (Qualidade).
+1. Cada requisito tem três cartões no Trello, um por parte, e cada cartão tem a sua branch, criada a partir da `dev`: `feature/RF06-fornecedores-api` (Back), `feature/RF06-fornecedores-tela` (Front) e `feature/RF06-fornecedores-testes` (Qualidade).
 2. Faça commits no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/): `feat(fornecedores): validar CNPJ`.
 3. Abra o pull request para a `dev`. A CI roda sozinha:
    - **backend:** migrations esquecidas, OpenAPI sem avisos e `pytest`;
    - **frontend:** `src/types/api.ts` igual ao que o backend gera, `lint` e `build`, que também confere os tipos;
    - **e2e:** sobe o banco, o backend e o front e roda os testes end-to-end no Chromium.
-4. Com a CI verde, faça o merge. Os PRs entram nesta ordem: API, tela e testes. A Qualidade valida o cartão no sistema e o move para Done; a `dev` vai para a `main` quando o épico é validado.
+4. Com a CI verde, faça o merge e mova o seu cartão para Done. Os PRs entram nesta ordem: API, tela e testes; o requisito está pronto quando o cartão de testes chega em Done. A `dev` vai para a `main` quando o épico é validado.
 
 A `main` e a `dev` são protegidas no GitHub: só recebem código por pull request com a CI passando.
 

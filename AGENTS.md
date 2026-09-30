@@ -155,7 +155,7 @@ O que continua escrito à mão, ou deduzido pelo TypeScript: as props dos compon
 
 ## Passo a passo de um cadastro novo (ex.: Fornecedor, RF06)
 
-Cada parte do cartão tem a sua branch e o seu PR (veja [Git](#git)).
+Cada parte do requisito tem o seu cartão no Trello, a sua branch e o seu PR (veja [Git](#git)).
 
 **Back** (`feature/RF06-fornecedores-api`)
 1. `apps/suppliers/models.py`: `class Supplier(SoftDeleteModel)` → `docker compose exec backend python manage.py makemigrations suppliers`.
@@ -172,7 +172,7 @@ Cada parte do cartão tem a sua branch e o seu PR (veja [Git](#git)).
 6. `frontend/e2e/fornecedores.spec.ts` copiando `categorias.spec.ts`: o caminho principal da tela e as mensagens de erro.
 7. Validação no sistema rodando: teclado (RNF01), 1366×768 (RNF04), Chrome, Edge e Firefox (RNF05) e, nas consultas, desempenho (RNF11).
 
-Se um teste encontrar um defeito, registre no cartão (passos, o que esperava, o que aconteceu); quem fez a parte corrige num PR próprio.
+Se um teste encontrar um defeito, registre no cartão de testes (passos, o que esperava, o que aconteceu); quem fez a parte corrige num PR próprio.
 
 ## Glossário (requisito → código)
 
@@ -189,6 +189,6 @@ Se um teste encontrar um defeito, registre no cartão (passos, o que esperava, o
 
 ## Git
 
-- Uma branch por parte do cartão, criada da `dev`: `feature/RF05-materiais-api` (Back), `feature/RF05-materiais-tela` (Front) e `feature/RF05-materiais-testes` (Qualidade). Cada uma vira um PR para a `dev`; a `dev` vai para a `main` quando o épico é validado.
+- Cada requisito tem três cartões, um por parte, e cada cartão tem a sua branch, criada da `dev`: `feature/RF05-materiais-api` (Back), `feature/RF05-materiais-tela` (Front) e `feature/RF05-materiais-testes` (Qualidade). Cada uma vira um PR para a `dev`; a `dev` vai para a `main` quando o épico é validado.
 - Commits: Conventional Commits (`feat(estoque): bloquear saída com saldo insuficiente`, `test(materiais): código gerado nunca muda`).
-- Pronto = critérios de aceite do cartão + RNs testadas + permissões por perfil verificadas + tela com teste end-to-end + CI passando. Quem move o cartão para Done é a Qualidade.
+- Cada um move o próprio cartão para Done quando o seu PR entra na `dev`. O requisito está pronto quando o cartão de testes chega em Done: critérios de aceite + RNs testadas + permissões por perfil verificadas + tela com teste end-to-end + CI passando.
