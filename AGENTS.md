@@ -48,7 +48,7 @@ Os apps já existem. Os que ainda não têm código trazem, no topo de cada arqu
 
 | Arquivo | O que vai nele |
 |---|---|
-| `models.py` | Herda `BaseModel` (ou `SoftDeleteModel`, se for cadastro). `verbose_name` em português em todo campo e no `Meta`. O que nunca pode quebrar vira restrição no banco (`unique`, `CheckConstraint`) |
+| `models.py` | Herda `BaseModel` (ou `SoftDeleteModel`, se for cadastro). `verbose_name` em português em todo campo e no `Meta`. O que nunca pode quebrar vira restrição no banco (`unique`, `CheckConstraint`). Nome de cadastro que não se repete: `unique=True` + `UniqueConstraint(Lower("name"))`, como em `Category` ("já existe" não diferencia maiúsculas) |
 | `enums.py` | Listas fixas (`models.TextChoices`), ex.: `Profile` em `apps/users/enums.py`. No front, viram `<Nome>Enum` em `types/api.ts` |
 | `managers.py` | Managers do app, ex.: `UserManager`. O do soft delete (`ActiveManager`) fica em `apps/core/managers.py` |
 | `admin.py` | Registro no admin (tema unfold). Cadastro: herda `SoftDeleteAdmin` (inativar/reativar, mostra inativos, sem excluir). Estoque: `ReadOnlyAdmin` |

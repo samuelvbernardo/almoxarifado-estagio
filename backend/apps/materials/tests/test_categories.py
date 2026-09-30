@@ -1,3 +1,5 @@
+import pytest
+from django.db import IntegrityError
 from rest_framework.test import APIClient
 
 from apps.materials.models import Category
@@ -40,3 +42,20 @@ def test_nome_de_categoria_inativa_conta_como_repetido(client_as):
 
     assert response.status_code == 400
     assert response.data["fields"]["name"] == ["Categoria com este Nome já existe."]
+
+
+def test_nome_com_outras_maiusculas_conta_como_repetido(client_as):
+    client = client_as(Profile.STOREKEEPER)
+    Category.objects.create(name="Limpeza")
+
+    response = client.post(URL, {"name": "LIMPEZA"}, format="json")
+
+    assert response.status_code == 400
+    assert response.data["fields"]["name"] == ["Categoria com este Nome já existe."]
+
+
+def test_banco_recusa_nome_com_outras_maiusculas(db):  # a última barreira, se a validação falhar
+    Category.objects.create(name="Limpeza")
+
+    with pytest.raises(IntegrityError):
+        Category.objects.create(name="limpeza")

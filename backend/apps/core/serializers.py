@@ -1,9 +1,11 @@
+from django.db import models
 from rest_framework import serializers
 from rest_framework.validators import UniqueValidator
 
 
 class SoftDeleteModelSerializer(serializers.ModelSerializer):
-    """Serializer de cadastro: a checagem de "já existe" também considera os inativos.
+    """Serializer de cadastro: a checagem de "já existe" também considera os inativos,
+    e texto não diferencia maiúsculas ("Limpeza" repete "limpeza").
 
     Sem isto, repetir o nome de um cadastro inativo passaria na validação e quebraria no banco (erro 500).
     """
@@ -14,4 +16,6 @@ class SoftDeleteModelSerializer(serializers.ModelSerializer):
         for validator in field_kwargs.get("validators", []):
             if isinstance(validator, UniqueValidator):
                 validator.queryset = model_field.model.all_objects
+                if isinstance(model_field, models.CharField):
+                    validator.lookup = "iexact"
         return field_class, field_kwargs

@@ -41,3 +41,13 @@ def test_nome_de_categoria_inativa_conta_como_repetido_no_admin(admin_client):
     assert response.status_code == 200  # volta ao formulário com erro, não quebra com 500
     assert "Categoria com este Nome já existe." in response.content.decode()
     assert Category.all_objects.count() == 1
+
+
+def test_nome_com_outras_maiusculas_conta_como_repetido_no_admin(admin_client):
+    Category.objects.create(name="Limpeza")
+
+    response = admin_client.post(f"{URL}add/", {"name": "limpeza"})
+
+    assert response.status_code == 200
+    assert "Categoria com este Nome já existe." in response.content.decode()
+    assert Category.all_objects.count() == 1
