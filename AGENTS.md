@@ -3,7 +3,7 @@
 Guia único para quem desenvolve aqui, pessoa ou agente de IA. O exemplo completo a copiar é o cadastro de **Categorias**:
 `backend/apps/materials/` e, no front, `services/categories.ts` + `features/categories/`; os testes em `apps/materials/tests/test_categories.py` e `frontend/e2e/categorias.spec.ts`.
 
-Requisitos (RFs, RNs, RNFs): [documento de requisitos](https://claude.ai/code/artifact/a4765610-85a8-4d34-bc4a-841c9b19b269). Como rodar e estrutura geral: [README](README.md).
+Requisitos (RFs, RNs, RNFs): [documento de requisitos](docs/requisitos.pdf). Como rodar e estrutura geral: [README](README.md).
 
 ## Regras que não podem ser quebradas
 
