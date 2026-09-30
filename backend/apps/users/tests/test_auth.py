@@ -1,10 +1,12 @@
 import pytest
+from django.contrib.auth.password_validation import validate_password
+from django.core.management import call_command
 from rest_framework.test import APIClient
 
 from apps.users.enums import Profile
 from apps.users.models import User
 
-PASSWORD = "senha-de-teste-123"
+PASSWORD = "Senha-de-teste-123"
 
 
 @pytest.fixture
@@ -103,3 +105,13 @@ def test_logout_exige_csrf(user):
 
     client.credentials(HTTP_X_CSRFTOKEN=client.cookies["csrftoken"].value)
     assert client.post("/api/v1/auth/logout/").status_code == 204
+
+
+def test_usuarios_do_loaddata_dev_seguem_a_regra_de_senha(db):  # RNF14
+    """O loaddata grava o hash direto e não passa pelos validadores; sem este teste, a senha de exemplo podia furar a regra."""
+    call_command("loaddata", "dev", verbosity=0)
+    dev_password = "Senha-dev-123"  # a mesma do README, do Postman e de frontend/e2e/users.ts
+
+    validate_password(dev_password)
+    assert all(user.check_password(dev_password) for user in User.objects.filter(email__endswith="@dev.local"))
+    assert User.objects.filter(email__endswith="@dev.local").count() == 2

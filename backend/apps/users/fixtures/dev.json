@@ -1,4 +1,4 @@
 [
-  {"model": "users.user", "pk": 1, "fields": {"email": "admin@dev.local", "name": "Administrador de Teste", "profile": "ADMIN", "password": "pbkdf2_sha256$1000000$5cvNvdzSDscCwscnnhbloU$c1i4zD0OdYCT0I5nVDKnLDa9kP+TKSeRQdsEghVapRg=", "is_active": true, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
-  {"model": "users.user", "pk": 2, "fields": {"email": "almoxarife@dev.local", "name": "Almoxarife de Teste", "profile": "STOREKEEPER", "password": "pbkdf2_sha256$1000000$5cvNvdzSDscCwscnnhbloU$c1i4zD0OdYCT0I5nVDKnLDa9kP+TKSeRQdsEghVapRg=", "is_active": true, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}}
+  {"model": "users.user", "pk": 1, "fields": {"email": "admin@dev.local", "name": "Administrador de Teste", "profile": "ADMIN", "password": "pbkdf2_sha256$1000000$qYxq6P5L08GIuzUqgenmZt$+PAhhGWJ31f7TyTzNorkG5XXsRTlT5num+dccrX1hYg=", "is_active": true, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+  {"model": "users.user", "pk": 2, "fields": {"email": "almoxarife@dev.local", "name": "Almoxarife de Teste", "profile": "STOREKEEPER", "password": "pbkdf2_sha256$1000000$qYxq6P5L08GIuzUqgenmZt$+PAhhGWJ31f7TyTzNorkG5XXsRTlT5num+dccrX1hYg=", "is_active": true, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}}
 ]

@@ -5,7 +5,7 @@ from rest_framework.test import APIClient
 from apps.users.enums import Profile
 from apps.users.models import User
 
-PASSWORD = "senha-de-teste-123"
+PASSWORD = "Senha-de-teste-123"
 
 
 def make_user(profile):

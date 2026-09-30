@@ -96,7 +96,7 @@ Use sempre o endereço da porta 3000: o front repassa a API e o admin para o bac
 
 ### Usuários de teste
 
-Criados pelo passo 3 da [primeira vez](#primeira-vez). Os dois usam a senha `senha-dev-123`.
+Criados pelo passo 3 da [primeira vez](#primeira-vez). Os dois usam a senha `Senha-dev-123`.
 
 | E-mail | Perfil | O que pode fazer |
 |---|---|---|

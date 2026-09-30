@@ -35,7 +35,7 @@
     },
     {
       "key": "almoxPassword",
-      "value": "senha-dev-123",
+      "value": "Senha-dev-123",
       "description": "Senha dos usuários de teste (a mesma do README)"
     },
     {
