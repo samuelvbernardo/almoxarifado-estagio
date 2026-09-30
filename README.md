@@ -6,7 +6,7 @@ Sistema web de controle de estoque do almoxarifado central: cadastros, entradas,
 
 | Documento | Para quê |
 |---|---|
-| [Documento de requisitos](https://claude.ai/code/artifact/a4765610-85a8-4d34-bc4a-841c9b19b269) | O que o sistema faz: requisitos funcionais (RF), regras de negócio (RN) e não funcionais (RNF) |
+| [Documento de requisitos](docs/requisitos.pdf) | O que o sistema faz: requisitos funcionais (RF), regras de negócio (RN) e não funcionais (RNF). Quando um requisito muda, o PDF é exportado de novo e entra por PR |
 | [AGENTS.md](AGENTS.md) | Como programar aqui: regras que não podem ser quebradas, onde fica cada coisa, passo a passo de um cadastro novo. **Leia antes do primeiro cartão** |
 | Este README | Como rodar, como entrar e como o sistema está montado |
 
@@ -274,6 +274,7 @@ almoxarifado/
 ├── frontend/                 Next.js + TypeScript
 │   ├── e2e/                  testes end-to-end (Playwright)
 │   └── src/                  app/, features/, services/, components/, types/, utils/
+├── docs/                     documento de requisitos (PDF)
 ├── envs/                     variáveis de ambiente (só os .env.example vão para o Git)
 │   ├── backend/
 │   └── frontend/
