@@ -25,16 +25,16 @@ def test_acoes_pela_api_ficam_registradas(client_as):  # RN15
 
 @pytest.mark.django_db
 def test_cada_tentativa_de_login_fica_registrada():  # RN16
-    user = User.objects.create_user(email="almox@teste.local", password="senha-certa-123", name="Almox", profile=Profile.STOREKEEPER)
+    user = User.objects.create_user(email="almox@teste.local", password="Senha-certa-123", name="Almox", profile=Profile.STOREKEEPER)
     api = APIClient()
 
     def login(password):
         return api.post("/api/v1/auth/login/", {"email": "almox@teste.local", "password": password}, format="json")
 
-    login("senha-certa-123")
+    login("Senha-certa-123")
     for _ in range(5):
         login("senha-errada")
-    login("senha-certa-123")  # já bloqueado
+    login("Senha-certa-123")  # já bloqueado
 
     results = list(AccessLog.objects.order_by("id").values_list("result", flat=True))
     assert results == [AccessResult.SUCCESS] + [AccessResult.FAILURE] * 5 + [AccessResult.LOCKED]

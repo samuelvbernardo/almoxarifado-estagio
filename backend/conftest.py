@@ -11,7 +11,7 @@ def client_as(db):
     def make(profile):
         user = User.objects.create_user(
             email=f"{profile.lower()}@teste.local",
-            password="senha-de-teste-123",
+            password="Senha-de-teste-123",
             name=profile.label,
             profile=profile,
         )
