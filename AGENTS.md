@@ -1,7 +1,7 @@
 # Como trabalhar neste projeto
 
 Guia único para quem desenvolve aqui, pessoa ou agente de IA. O exemplo completo a copiar é o cadastro de **Categorias**:
-`backend/apps/materials/` e, no front, `services/categories.ts` + `features/categories/`.
+`backend/apps/materials/` e, no front, `services/categories.ts` + `features/categories/`; os testes em `apps/materials/tests/test_categories.py` e `frontend/e2e/categorias.spec.ts`.
 
 Requisitos (RFs, RNs, RNFs): [documento de requisitos](https://claude.ai/code/artifact/a4765610-85a8-4d34-bc4a-841c9b19b269). Como rodar e estrutura geral: [README](README.md).
 
@@ -92,6 +92,8 @@ frontend/src/
 │   └── <recurso>.ts      hooks do TanStack Query do recurso (ex.: categories.ts)
 ├── types/api.ts          tipos da API, gerados por `npm run types`; não edite à mão (veja abaixo)
 └── utils/                funções sem estado: cn.ts, form.ts (applyApiErrors)
+
+frontend/e2e/             testes end-to-end (Playwright); veja Testes
 ```
 
 - **Features não chamam a API direto**: usam os hooks de `services/<recurso>.ts`, que usam `api<Tipo>("/recurso/")` com os tipos de `components["schemas"][...]`.
@@ -137,13 +139,40 @@ export type Category = components["schemas"]["Category"];
 
 O que continua escrito à mão, ou deduzido pelo TypeScript: as props dos componentes, os valores dos formulários (`z.infer<typeof schema>`) e o estado local das telas.
 
+## Testes
+
+| Tipo | Onde | Rodar | Exemplo a copiar |
+|---|---|---|---|
+| Unitário (regras e permissões da API) | `backend/apps/<app>/tests/test_<assunto>.py` | `docker compose exec backend pytest` | `apps/materials/tests/test_categories.py` |
+| End-to-end (as telas num navegador) | `frontend/e2e/<tela>.spec.ts` | `npm --prefix frontend run e2e` | `frontend/e2e/categorias.spec.ts` |
+
+- **Unitário**: um teste por RN do cartão e um por perfil (quem pode e quem recebe 403 ou 401). A fixture `client_as(Profile.STOREKEEPER)` devolve um cliente já logado.
+- **End-to-end**: o Playwright abre o sistema no Chromium, em 1366×768 (RNF04), e usa a tela como uma pessoa usaria. O backend precisa estar no ar com os usuários de teste (`loaddata dev`); o front ele sobe sozinho, ou usa o `npm run dev` que já estiver rodando. Na primeira vez, instale o navegador: `npx playwright install chromium` na pasta `frontend`.
+  - Cada teste começa logado: `test.use({ storageState: STOREKEEPER.session })` (ou `ADMIN`), de `e2e/users.ts`. Sem essa linha, começa deslogado.
+  - Encontre os elementos como a pessoa os vê: `getByLabel("Nome", { exact: true })`, `getByRole("button", { name: "Cadastrar" })`, `getByText("Categoria cadastrada.")`. Se um elemento não tem nome acessível, falta `label` ou `aria-label` na tela, e isso também é um defeito (RNF01).
+  - Os testes rodam no banco de desenvolvimento e ao mesmo tempo: use nomes únicos (`Date.now()`) e não dependa de dados criados por outro teste.
+  - Para ver o navegador passo a passo: `npx playwright test --ui` na pasta `frontend`. Na CI, se falhar, o relatório fica no artefato **relatorio-e2e** da execução.
+
 ## Passo a passo de um cadastro novo (ex.: Fornecedor, RF06)
 
+Cada parte do cartão tem a sua branch e o seu PR (veja [Git](#git)).
+
+**Back** (`feature/RF06-fornecedores-api`)
 1. `apps/suppliers/models.py`: `class Supplier(SoftDeleteModel)` → `docker compose exec backend python manage.py makemigrations suppliers`.
-2. `apps/suppliers/api/v1/`: serializer e viewset copiando os de Categoria; `router.register(r"suppliers", SupplierViewSet)`.
-3. `apps/suppliers/tests/test_suppliers.py`: permissão por perfil + cada RN do cartão → `docker compose exec backend pytest`.
-4. `npm run types`.
-5. `services/suppliers.ts` copiando `services/categories.ts`; `features/suppliers/` copiando `features/categories/`; página em `app/(app)/fornecedores/page.tsx`; item no `MENU`.
+2. `apps/suppliers/api/v1/`: serializer e viewset copiando os de Categoria; `router.register(r"suppliers", SupplierViewSet)`. Confira à mão pelo Swagger ou pelo Postman.
+3. `npm run types` e os endpoints na coleção do Postman.
+
+**Front** (`feature/RF06-fornecedores-tela`)
+
+4. `services/suppliers.ts` copiando `services/categories.ts`; `features/suppliers/` copiando `features/categories/`; página em `app/(app)/fornecedores/page.tsx`; item no `MENU`.
+
+**Qualidade** (`feature/RF06-fornecedores-testes`). Dá para começar junto com os outros, pelos critérios de aceite do cartão; o PR entra depois dos PRs da API e da tela.
+
+5. `apps/suppliers/tests/test_suppliers.py`: permissão por perfil e cada RN do cartão.
+6. `frontend/e2e/fornecedores.spec.ts` copiando `categorias.spec.ts`: o caminho principal da tela e as mensagens de erro.
+7. Validação no sistema rodando: teclado (RNF01), 1366×768 (RNF04), Chrome, Edge e Firefox (RNF05) e, nas consultas, desempenho (RNF11).
+
+Se um teste encontrar um defeito, registre no cartão (passos, o que esperava, o que aconteceu); quem fez a parte corrige num PR próprio.
 
 ## Glossário (requisito → código)
 
@@ -160,6 +189,6 @@ O que continua escrito à mão, ou deduzido pelo TypeScript: as props dos compon
 
 ## Git
 
-- Branch por cartão, criada da `dev`: `feature/RF05-materiais`. PR para a `dev`; a `dev` vai para a `main` quando o épico é validado.
-- Commits: Conventional Commits (`feat(estoque): bloquear saída com saldo insuficiente`).
-- Pronto = critérios de aceite do cartão + RNs testadas + permissões por perfil verificadas + CI passando.
+- Uma branch por parte do cartão, criada da `dev`: `feature/RF05-materiais-api` (Back), `feature/RF05-materiais-tela` (Front) e `feature/RF05-materiais-testes` (Qualidade). Cada uma vira um PR para a `dev`; a `dev` vai para a `main` quando o épico é validado.
+- Commits: Conventional Commits (`feat(estoque): bloquear saída com saldo insuficiente`, `test(materiais): código gerado nunca muda`).
+- Pronto = critérios de aceite do cartão + RNs testadas + permissões por perfil verificadas + tela com teste end-to-end + CI passando. Quem move o cartão para Done é a Qualidade.
