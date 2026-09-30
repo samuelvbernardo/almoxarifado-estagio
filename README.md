@@ -124,7 +124,7 @@ flowchart LR
 |---|---|
 | Bloqueio (RNF10) | 5 senhas erradas seguidas bloqueiam o e-mail por 15 minutos, no sistema e no admin |
 | Registro de acessos (RN16) | Toda tentativa de login (certa, errada ou bloqueada) fica registrada; o Administrador consulta no admin |
-| Senha forte (RNF14) | Senha nova com pelo menos 8 caracteres, letra maiúscula, letra minúscula e caractere especial |
+| Senha forte (RNF14) | Senha nova com pelo menos 8 caracteres, letra maiúscula, letra minúscula, número e caractere especial |
 | Duração da sessão | O acesso renova sozinho a cada 15 minutos; a sessão acaba 12 horas depois do login, no logout ou quando a senha é trocada |
 | Usuário inativado | Perde o acesso na hora, mesmo com a sessão aberta |
 

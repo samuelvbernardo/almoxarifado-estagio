@@ -245,7 +245,7 @@
                 ""
               ]
             },
-            "description": "Mostra a regra de senha forte recusando uma senha fraca, no formato único de erro (`{\"message\": ..., \"fields\": {\"new_password\": [...]}}`).\n\nPara trocar de verdade, use uma senha com 8+ caracteres, maiúscula, minúscula e caractere especial. Cuidado: isso muda a senha do usuário de teste e encerra as outras sessões dele; para voltar à senha do README, rode `docker compose exec backend python manage.py loaddata dev`.",
+            "description": "Mostra a regra de senha forte recusando uma senha fraca, no formato único de erro (`{\"message\": ..., \"fields\": {\"new_password\": [...]}}`).\n\nPara trocar de verdade, use uma senha com 8+ caracteres, maiúscula, minúscula, número e caractere especial. Cuidado: isso muda a senha do usuário de teste e encerra as outras sessões dele; para voltar à senha do README, rode `docker compose exec backend python manage.py loaddata dev`.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"current_password\": \"{{almoxPassword}}\",\n  \"new_password\": \"fraca\"\n}",

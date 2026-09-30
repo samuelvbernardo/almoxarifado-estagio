@@ -85,8 +85,8 @@ def test_trocar_a_senha_derruba_as_outras_sessoes(user):
     assert this_device.post("/api/v1/auth/refresh/").status_code == 204  # quem trocou continua logado
 
 
-@pytest.mark.parametrize("weak", ["Cur-t0", "sem-maiuscula", "SEM-MINUSCULA", "SemEspecial"])
-def test_senha_nova_precisa_ter_8_caracteres_maiuscula_minuscula_e_especial(user, weak):  # RNF14
+@pytest.mark.parametrize("weak", ["Cur-t0", "sem-maiuscula-1", "SEM-MINUSCULA-1", "Sem-Numero", "SemEspecial1"])
+def test_senha_nova_precisa_ter_8_caracteres_maiuscula_minuscula_numero_e_especial(user, weak):  # RNF14
     client = APIClient()
     login(client)
 
