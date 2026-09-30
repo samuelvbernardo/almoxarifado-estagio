@@ -36,7 +36,7 @@ Sistema web de controle de estoque do almoxarifado central: cadastros, entradas,
 | Dados no front | TanStack Query (chamadas e cache), tipos gerados do OpenAPI (openapi-typescript) |
 | Formulários | React Hook Form + Zod |
 | Visual | Tailwind CSS 4 + componentes [shadcn/ui](https://ui.shadcn.com/) |
-| Testes e CI | pytest (backend), ESLint e build (front), GitHub Actions |
+| Testes e CI | pytest (backend), Playwright (end-to-end), ESLint e build (front), GitHub Actions |
 | Ambiente | Docker Compose para banco e backend; o front roda direto no Node |
 
 ## Como rodar
@@ -62,9 +62,10 @@ docker compose up -d
 # 3. Usuários de teste (Administrador e Almoxarife)
 docker compose exec backend python manage.py loaddata dev
 
-# 4. Dependências do front
+# 4. Dependências do front e o navegador dos testes end-to-end
 cd frontend
 npm install
+npx playwright install chromium
 cd ..
 ```
 
@@ -271,11 +272,12 @@ almoxarifado/
 │   ├── requirements/         base.txt, development.txt (+ testes), production.txt (+ gunicorn)
 │   └── Dockerfile
 ├── frontend/                 Next.js + TypeScript
+│   ├── e2e/                  testes end-to-end (Playwright)
 │   └── src/                  app/, features/, services/, components/, types/, utils/
 ├── envs/                     variáveis de ambiente (só os .env.example vão para o Git)
 │   ├── backend/
 │   └── frontend/
-├── .github/workflows/ci.yml  CI: testes, migrations, OpenAPI, tipos da API, lint e build
+├── .github/workflows/ci.yml  CI: testes, migrations, OpenAPI, tipos da API, lint, build e end-to-end
 ├── docker-compose.yml        banco e backend
 ├── package.json              só o atalho npm run dev:all
 ├── AGENTS.md                 convenções do projeto
@@ -290,6 +292,7 @@ Rode da raiz do projeto:
 |---|---|
 | Subir tudo | `npm run dev:all` |
 | Rodar os testes do backend | `docker compose exec backend pytest` |
+| Rodar os testes end-to-end (backend no ar) | `npm --prefix frontend run e2e` |
 | Criar migrations depois de mudar um model | `docker compose exec backend python manage.py makemigrations` |
 | Atualizar os tipos do front depois de mudar a API (backend no ar) | `npm --prefix frontend run types` |
 | Conferir o front como a CI confere | `npm --prefix frontend run lint` e depois `npm --prefix frontend run build` |
@@ -336,21 +339,29 @@ gitGraph
     commit id: "main"
     branch dev
     commit id: "dev"
-    branch feature/RF06-fornecedores
-    commit id: "feat(fornecedores)"
-    commit id: "test(fornecedores)"
+    branch feature/RF06-fornecedores-api
+    commit id: "feat: API"
     checkout dev
-    merge feature/RF06-fornecedores id: "PR com CI verde"
+    branch feature/RF06-fornecedores-tela
+    commit id: "feat: tela"
+    checkout dev
+    branch feature/RF06-fornecedores-testes
+    commit id: "test: regras e tela"
+    checkout dev
+    merge feature/RF06-fornecedores-api id: "PR da API"
+    merge feature/RF06-fornecedores-tela id: "PR da tela"
+    merge feature/RF06-fornecedores-testes id: "PR dos testes"
     checkout main
     merge dev id: "épico validado"
 ```
 
-1. Crie a branch a partir da `dev`, uma por cartão: `feature/RF06-fornecedores`.
+1. Cada parte do cartão tem a sua branch, criada a partir da `dev`: `feature/RF06-fornecedores-api` (Back), `feature/RF06-fornecedores-tela` (Front) e `feature/RF06-fornecedores-testes` (Qualidade).
 2. Faça commits no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/): `feat(fornecedores): validar CNPJ`.
 3. Abra o pull request para a `dev`. A CI roda sozinha:
    - **backend:** migrations esquecidas, OpenAPI sem avisos e `pytest`;
-   - **frontend:** `src/types/api.ts` igual ao que o backend gera, `lint` e `build`, que também confere os tipos.
-4. Com a CI verde, faça o merge. A `dev` vai para a `main` quando o épico é validado.
+   - **frontend:** `src/types/api.ts` igual ao que o backend gera, `lint` e `build`, que também confere os tipos;
+   - **e2e:** sobe o banco, o backend e o front e roda os testes end-to-end no Chromium.
+4. Com a CI verde, faça o merge. Os PRs entram nesta ordem: API, tela e testes. A Qualidade valida o cartão no sistema e o move para Done; a `dev` vai para a `main` quando o épico é validado.
 
 A `main` e a `dev` são protegidas no GitHub: só recebem código por pull request com a CI passando.
 

@@ -13,3 +13,8 @@ next-env.d.ts
 # O next dev recria estes dois quando roda dentro de um agente de IA; as regras do projeto ficam no AGENTS.md da raiz.
 frontend/AGENTS.md
 frontend/CLAUDE.md
+
+# Testes end-to-end (Playwright): resultados, relatório e sessões guardadas pelo login.setup.ts
+frontend/test-results/
+frontend/playwright-report/
+frontend/e2e/.auth/
