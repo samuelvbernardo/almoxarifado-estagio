@@ -49,7 +49,8 @@ class SoftDeleteModel(BaseModel):
         abstract = True
 
     def validate_unique(self, exclude=None):
-        """O Django confere "já existe" pelo manager padrão, que esconde os inativos; aqui eles também contam.
+        """O Django confere "já existe" pelo manager padrão, que esconde os inativos; aqui eles também contam,
+        e texto não diferencia maiúsculas ("Limpeza" repete "limpeza").
 
         Vale para os formulários do admin. Na API, quem faz isso é o SoftDeleteModelSerializer.
         """
@@ -59,7 +60,8 @@ class SoftDeleteModel(BaseModel):
             if not field.unique or field.primary_key or field.name in (exclude or ()):
                 continue
             value = getattr(self, field.attname)
-            if value is not None and type(self).all_objects.filter(**{field.attname: value}).exclude(pk=self.pk).exists():
+            lookup = f"{field.attname}__iexact" if isinstance(field, models.CharField) else field.attname
+            if value is not None and type(self).all_objects.filter(**{lookup: value}).exclude(pk=self.pk).exists():
                 errors[field.name] = [self.unique_error_message(type(self), (field.name,))]
         if errors:
             raise ValidationError(errors)

@@ -172,7 +172,8 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
-         * @description Serializer de cadastro: a checagem de "já existe" também considera os inativos.
+         * @description Serializer de cadastro: a checagem de "já existe" também considera os inativos,
+         *     e texto não diferencia maiúsculas ("Limpeza" repete "limpeza").
          *
          *     Sem isto, repetir o nome de um cadastro inativo passaria na validação e quebraria no banco (erro 500).
          */
@@ -194,7 +195,8 @@ export interface components {
             readonly updated_at: string;
         };
         /**
-         * @description Serializer de cadastro: a checagem de "já existe" também considera os inativos.
+         * @description Serializer de cadastro: a checagem de "já existe" também considera os inativos,
+         *     e texto não diferencia maiúsculas ("Limpeza" repete "limpeza").
          *
          *     Sem isto, repetir o nome de um cadastro inativo passaria na validação e quebraria no banco (erro 500).
          */
@@ -246,7 +248,8 @@ export interface components {
             new_password: string;
         };
         /**
-         * @description Serializer de cadastro: a checagem de "já existe" também considera os inativos.
+         * @description Serializer de cadastro: a checagem de "já existe" também considera os inativos,
+         *     e texto não diferencia maiúsculas ("Limpeza" repete "limpeza").
          *
          *     Sem isto, repetir o nome de um cadastro inativo passaria na validação e quebraria no banco (erro 500).
          */
