@@ -342,27 +342,25 @@ gitGraph
     commit id: "dev"
     branch feature/RF06-fornecedores-api
     commit id: "feat: API"
-    checkout dev
-    branch feature/RF06-fornecedores-tela
-    commit id: "feat: tela"
-    checkout dev
-    branch feature/RF06-fornecedores-testes
-    commit id: "test: regras e tela"
+    commit id: "test: regras"
     checkout dev
     merge feature/RF06-fornecedores-api id: "PR da API"
+    branch feature/RF06-fornecedores-tela
+    commit id: "feat: tela"
+    commit id: "test: end-to-end"
+    checkout dev
     merge feature/RF06-fornecedores-tela id: "PR da tela"
-    merge feature/RF06-fornecedores-testes id: "PR dos testes"
     checkout main
     merge dev id: "épico validado"
 ```
 
-1. Cada requisito tem três cartões no Trello, um por parte, e cada cartão tem a sua branch, criada a partir da `dev`: `feature/RF06-fornecedores-api` (Back), `feature/RF06-fornecedores-tela` (Front) e `feature/RF06-fornecedores-testes` (Qualidade).
+1. Cada requisito tem dois cartões no Trello, um por parte, e cada cartão tem a sua branch, criada a partir da `dev`: `feature/RF06-fornecedores-api` (Back) e `feature/RF06-fornecedores-tela` (Front). Quem faz a parte escreve os testes dela na mesma branch: os unitários (pytest) na API, o end-to-end (Playwright) na tela.
 2. Faça commits no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/): `feat(fornecedores): validar CNPJ`.
 3. Abra o pull request para a `dev`. A CI roda sozinha:
    - **backend:** migrations esquecidas, OpenAPI sem avisos e `pytest`;
    - **frontend:** `src/types/api.ts` igual ao que o backend gera, `lint` e `build`, que também confere os tipos;
    - **e2e:** sobe o banco, o backend e o front e roda os testes end-to-end no Chromium.
-4. Com a CI verde, faça o merge e mova o seu cartão para Done. Os PRs entram nesta ordem: API, tela e testes; o requisito está pronto quando o cartão de testes chega em Done. A `dev` vai para a `main` quando o épico é validado.
+4. Com a CI verde, faça o merge e mova o seu cartão para Done. O PR da API entra antes do da tela; o requisito está pronto quando o cartão da tela chega em Done. A `dev` vai para a `main` quando o épico é validado.
 
 A `main` e a `dev` são protegidas no GitHub: só recebem código por pull request com a CI passando.
 
