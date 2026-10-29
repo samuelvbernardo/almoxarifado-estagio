@@ -23,6 +23,7 @@ Sistema web de controle de estoque do almoxarifado central: cadastros, entradas,
 9. [Fluxo de trabalho no Git](#fluxo-de-trabalho-no-git)
 10. [Problemas comuns](#problemas-comuns)
 11. [Produção](#produção)
+12. [Equipe](#equipe)
 
 ## Tecnologias
 
@@ -385,3 +386,11 @@ A hospedagem ainda não foi definida. O que já está pronto:
 - os arquivos `envs/*/.env.production`, criados no servidor com os valores reais e nunca enviados ao Git.
 
 HTTPS (RNF09) e backup são configurados na hospedagem.
+
+## Equipe
+
+Projeto desenvolvido por estudantes durante o estágio, com o objetivo de modernizar o controle de estoque do almoxarifado central.
+
+| Integrante | Responsabilidade |
+|---|---|
+| João Gabriel Ferreira Ramos Arruda | Frontend e interface |
