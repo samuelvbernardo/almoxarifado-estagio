@@ -394,3 +394,7 @@ Projeto desenvolvido por estudantes durante o estágio, com o objetivo de modern
 | Integrante | Responsabilidade |
 |---|---|
 | João Gabriel Ferreira Ramos Arruda | Frontend e interface |
+
+## Treinamento de Git
+
+Esta seção foi criada para praticar o fluxo de trabalho com branches, commits e Pull Requests no GitHub.
