@@ -394,6 +394,7 @@ Projeto desenvolvido por estudantes durante o estágio, com o objetivo de modern
 | Integrante | Responsabilidade |
 |---|---|
 | João Gabriel Ferreira Ramos Arruda | Frontend e interface |
+| Luiz Otavio Gomes Da Silva |  Back-end |
 
 ## Treinamento de Git
 
