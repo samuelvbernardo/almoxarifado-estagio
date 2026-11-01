@@ -363,17 +363,6 @@ export interface components {
          */
         Supplier: {
             readonly id: number;
-            razao_social: string;
-            cnpj: string;
-            telefone: string;
-            /** Format: email */
-            email: string;
-            /** Ativo */
-            readonly is_active: boolean;
-            /** Criado por */
-            readonly created_by: number | null;
-            /** Alterado por */
-            readonly updated_by: number | null;
             /**
              * Criado em
              * Format: date-time
@@ -384,6 +373,17 @@ export interface components {
              * Format: date-time
              */
             readonly updated_at: string;
+            /** Ativo */
+            readonly is_active: boolean;
+            razao_social: string;
+            cnpj: string;
+            telefone: string;
+            /** Format: email */
+            email: string;
+            /** Criado por */
+            readonly created_by: number | null;
+            /** Alterado por */
+            readonly updated_by: number | null;
         };
         /**
          * @description Serializer de cadastro: a checagem de "já existe" também considera os inativos,
