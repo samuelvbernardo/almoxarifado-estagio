@@ -4,6 +4,70 @@
  */
 
 export interface paths {
+    "/api/v1/Suppliers/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_Suppliers_list"];
+        put?: never;
+        post: operations["v1_Suppliers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/Suppliers/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_Suppliers_retrieve"];
+        put: operations["v1_Suppliers_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["v1_Suppliers_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/Suppliers/{id}/inativar/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1_Suppliers_inativar_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/Suppliers/{id}/reativar/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1_Suppliers_reativar_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/login/": {
         parameters: {
             query?: never;
@@ -241,6 +305,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Category"][];
         };
+        PaginatedSupplierList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Supplier"][];
+        };
         PasswordRequest: {
             /** Senha atual */
             current_password: string;
@@ -258,11 +337,67 @@ export interface components {
             name?: string;
         };
         /**
+         * @description Serializer de cadastro: a checagem de "já existe" também considera os inativos,
+         *     e texto não diferencia maiúsculas ("Limpeza" repete "limpeza").
+         *
+         *     Sem isto, repetir o nome de um cadastro inativo passaria na validação e quebraria no banco (erro 500).
+         */
+        PatchedSupplierRequest: {
+            razao_social?: string;
+            cnpj?: string;
+            telefone?: string;
+            /** Format: email */
+            email?: string;
+        };
+        /**
          * @description * `ADMIN` - Administrador
          *     * `STOREKEEPER` - Almoxarife
          * @enum {string}
          */
         ProfileEnum: "ADMIN" | "STOREKEEPER";
+        /**
+         * @description Serializer de cadastro: a checagem de "já existe" também considera os inativos,
+         *     e texto não diferencia maiúsculas ("Limpeza" repete "limpeza").
+         *
+         *     Sem isto, repetir o nome de um cadastro inativo passaria na validação e quebraria no banco (erro 500).
+         */
+        Supplier: {
+            readonly id: number;
+            razao_social: string;
+            cnpj: string;
+            telefone: string;
+            /** Format: email */
+            email: string;
+            /** Ativo */
+            readonly is_active: boolean;
+            /** Criado por */
+            readonly created_by: number | null;
+            /** Alterado por */
+            readonly updated_by: number | null;
+            /**
+             * Criado em
+             * Format: date-time
+             */
+            readonly created_at: string;
+            /**
+             * Alterado em
+             * Format: date-time
+             */
+            readonly updated_at: string;
+        };
+        /**
+         * @description Serializer de cadastro: a checagem de "já existe" também considera os inativos,
+         *     e texto não diferencia maiúsculas ("Limpeza" repete "limpeza").
+         *
+         *     Sem isto, repetir o nome de um cadastro inativo passaria na validação e quebraria no banco (erro 500).
+         */
+        SupplierRequest: {
+            razao_social: string;
+            cnpj: string;
+            telefone: string;
+            /** Format: email */
+            email: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -272,6 +407,171 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    v1_Suppliers_list: {
+        parameters: {
+            query?: {
+                /** @description Um número de página dentro do conjunto de resultados paginado. */
+                page?: number;
+                /** @description Filtra a lista: ativos (padrão), inativos ou todos. */
+                status?: "ativos" | "inativos" | "todos";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedSupplierList"];
+                };
+            };
+        };
+    };
+    v1_Suppliers_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Supplier"];
+                };
+            };
+        };
+    };
+    v1_Suppliers_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Um valor inteiro único que identifica este suppliers. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Supplier"];
+                };
+            };
+        };
+    };
+    v1_Suppliers_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Um valor inteiro único que identifica este suppliers. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Supplier"];
+                };
+            };
+        };
+    };
+    v1_Suppliers_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Um valor inteiro único que identifica este suppliers. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedSupplierRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Supplier"];
+                };
+            };
+        };
+    };
+    v1_Suppliers_inativar_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Um valor inteiro único que identifica este suppliers. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Supplier"];
+                };
+            };
+        };
+    };
+    v1_Suppliers_reativar_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Um valor inteiro único que identifica este suppliers. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Supplier"];
+                };
+            };
+        };
+    };
     v1_auth_login_create: {
         parameters: {
             query?: never;

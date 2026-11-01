@@ -8,10 +8,7 @@ from apps.suppliers.validators import normalizar_cnpj, validar_cnpj
 class SupplierSerializer(SoftDeleteModelSerializer):
     class Meta:
         model = Suppliers
-        fields = [
-            "id", "razao_social", "cnpj", "telefone", "email", "is_active",
-            "created_by", "updated_by", "created_at", "updated_at",
-        ]
+        fields = '__all__'
         read_only_fields = ["is_active", "created_by", "updated_by", "created_at", "updated_at"]
         extra_kwargs = {
             # 18 = CNPJ com máscara (14 + . . / -); o validate_cnpj limpa antes de salvar

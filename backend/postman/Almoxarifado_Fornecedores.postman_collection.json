@@ -1,0 +1,614 @@
+{
+  "info": {
+    "name": "Almoxarifado API - Fornecedores",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Django exige o token CSRF no header nas requisicoes que alteram dados (POST/PATCH/DELETE).",
+          "// Usa o token guardado no login (variavel csrf_token); se nao houver, tenta o cookie do Postman.",
+          "const doLogin = pm.collectionVariables.get('csrf_token');",
+          "const doCookie = pm.cookies.get('csrftoken');",
+          "const token = (doLogin || doCookie || '').replace(/[\"\\s]/g, '');",
+          "console.log('csrf: variavel =', (doLogin || '').length, '| cookie =', (doCookie || '').length);",
+          "if (token) {",
+          "    pm.request.headers.upsert({ key: 'X-CSRFToken', value: token });",
+          "} else {",
+          "    console.warn('Sem token CSRF: rode o Login primeiro.');",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login",
+                ""
+              ]
+            },
+            "description": "Faça o login primeiro. O cookie 'access' é guardado pelo Postman e enviado nas próximas requisições.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "// Guarda o token CSRF que a API entrega no Set-Cookie do login.",
+                  "let token = '';",
+                  "pm.response.headers.each(function (h) {",
+                  "    if (String(h.key).toLowerCase() === 'set-cookie') {",
+                  "        const m = String(h.value).match(/csrftoken=([^;]+)/);",
+                  "        if (m) { token = m[1]; }",
+                  "    }",
+                  "});",
+                  "console.log('csrf lido do Set-Cookie, tamanho:', token.length);",
+                  "if (token) { pm.collectionVariables.set('csrf_token', token); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Quem sou eu (me)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/me/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fornecedores (RF06)",
+      "item": [
+        {
+          "name": "Listar (ativos)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/{{supplierPath}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "{{supplierPath}}",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar inativos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/{{supplierPath}}/?status=inativos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "{{supplierPath}}",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "inativos"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar todos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/{{supplierPath}}/?status=todos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "{{supplierPath}}",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "todos"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Criar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/{{supplierPath}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "{{supplierPath}}",
+                ""
+              ]
+            },
+            "description": "Guarda o id em {{supplier_id}} para as próximas requisições. Troque o CNPJ se já existir.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"razao_social\": \"Papelaria Silva Ltda\",\n  \"cnpj\": \"11.444.777/0001-61\",\n  \"telefone\": \"83999999999\",\n  \"email\": \"contato@silva.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set(\"supplier_id\", body.id);",
+                  "pm.test(\"Fornecedor criado ativo\", function () { pm.expect(body.is_active).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detalhar",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/{{supplierPath}}/{{supplier_id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "{{supplierPath}}",
+                "{{supplier_id}}",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editar (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/{{supplierPath}}/{{supplier_id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "{{supplierPath}}",
+                "{{supplier_id}}",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telefone\": \"83888888888\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inativar",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/{{supplierPath}}/{{supplier_id}}/inativar/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "{{supplierPath}}",
+                "{{supplier_id}}",
+                "inativar",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"is_active falso\", function () { pm.expect(pm.response.json().is_active).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reativar",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/{{supplierPath}}/{{supplier_id}}/reativar/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "{{supplierPath}}",
+                "{{supplier_id}}",
+                "reativar",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"is_active verdadeiro\", function () { pm.expect(pm.response.json().is_active).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Casos de erro (esperados)",
+      "item": [
+        {
+          "name": "CNPJ com dígito inválido (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/{{supplierPath}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "{{supplierPath}}",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"razao_social\": \"Papelaria Silva Ltda\",\n  \"cnpj\": \"11444777000162\",\n  \"telefone\": \"83999999999\",\n  \"email\": \"contato@silva.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CPF no lugar do CNPJ (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/{{supplierPath}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "{{supplierPath}}",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"razao_social\": \"Papelaria Silva Ltda\",\n  \"cnpj\": \"529.982.247-25\",\n  \"telefone\": \"83999999999\",\n  \"email\": \"contato@silva.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CNPJ repetido (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/{{supplierPath}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "{{supplierPath}}",
+                ""
+              ]
+            },
+            "description": "Rode depois de 'Criar'. Também deve dar 400 se o fornecedor estiver inativo.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"razao_social\": \"Papelaria Silva Ltda\",\n  \"cnpj\": \"11.444.777/0001-61\",\n  \"telefone\": \"83999999999\",\n  \"email\": \"contato@silva.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE não existe (405)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/{{supplierPath}}/{{supplier_id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "{{supplierPath}}",
+                "{{supplier_id}}",
+                ""
+              ]
+            },
+            "description": "RN05: cadastros nunca são excluídos."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 405\", function () { pm.response.to.have.status(405); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "supplierPath",
+      "value": "Suppliers"
+    },
+    {
+      "key": "supplier_id",
+      "value": ""
+    },
+    {
+      "key": "email",
+      "value": "COLOQUE_SEU_EMAIL"
+    },
+    {
+      "key": "password",
+      "value": "COLOQUE_SUA_SENHA"
+    },
+    {
+      "key": "csrf_token",
+      "value": ""
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 from rest_framework import routers
 from .viewsets import FornecedorViewSet
+
+
 router = routers.SimpleRouter()
-router.register("Suppliers", FornecedorViewSet, basename="fornecedor")
+router.register(r"Suppliers", FornecedorViewSet, basename="suppliers")
 urlpatterns = router.urls
