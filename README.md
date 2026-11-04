@@ -395,6 +395,8 @@ Projeto desenvolvido por estudantes durante o estágio, com o objetivo de modern
 |---|---|
 | João Gabriel Ferreira Ramos Arruda | Frontend e interface |
 | Luiz Otavio Gomes Da Silva |  Back-end |
+| Déborah Maria Cunha Alves  |  Back-end |
+
 
 ## Treinamento de Git
 
