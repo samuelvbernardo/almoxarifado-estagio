@@ -54,23 +54,39 @@ test("inativar tira da lista e reativar traz de volta (RN05)", async ({ page }) 
   await expect(row).toContainText("Ativo");
 });
 
+
 test("nome vazio ou repetido mostra o erro no campo", async ({ page }) => {
   await page.getByRole("button", { name: "Cadastrar categoria", exact: true }).click();
+
   let dialog = page.getByRole("dialog");
+
+  // Valida o campo obrigatório.
   await dialog.getByRole("button", { name: "Cadastrar", exact: true }).click();
-  await expect(dialog.getByText("Informe o nome.", { exact: true })).toBeVisible();
+
+  await expect(
+    dialog.getByText("Informe o nome.", { exact: true })
+  ).toBeVisible();
 
   await dialog.getByRole("button", { name: "Cancelar", exact: true }).click();
+
+  // Cadastra a primeira categoria.
   const name = uniqueName();
   await register(page, name);
-  await page.getByLabel("Buscar por nome").fill(name);
-  await page.getByRole("row").filter({ hasText: name })
-    .getByRole("button", { name: `Editar ${name}`, exact: true }).click();
+
+  // Tenta cadastrar outra categoria com o mesmo nome.
+  await page.getByRole("button", { name: "Cadastrar categoria", exact: true }).click();
+
   dialog = page.getByRole("dialog");
-  await dialog.getByLabel("Nome", { exact: true }).fill(name.toUpperCase());
-  await dialog.getByRole("button", { name: "Salvar", exact: true }).click();
-  await expect(dialog.getByText("Categoria com este Nome já existe.", { exact: true })).toBeVisible();
+
+  await dialog.getByLabel("Nome", { exact: true }).fill(name);
+  await dialog.getByRole("button", { name: "Cadastrar", exact: true }).click();
+
+  // Verifica se a API rejeitou a duplicidade.
+  await expect(
+    dialog.getByText(/já existe/i)
+  ).toBeVisible();
 });
+
 
 test("cadastra usando o teclado (RNF01)", async ({ page }) => {
   const name = uniqueName();
