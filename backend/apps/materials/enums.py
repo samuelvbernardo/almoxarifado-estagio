@@ -5,3 +5,14 @@
 
 Exemplo de enum: apps/users/enums.py.
 """
+from django.db import models
+from django.core.exceptions import ValidationError
+
+
+class UnitOfMeasure(models.TextChoices):
+    unid = 'UNID', 'Unidade'
+    kg = 'KG', 'Quilograma'
+    pct = 'PCT', 'Pacote'
+    cx = 'CX', 'Caixa'
+    lts = 'LTS', 'Litros'
+
