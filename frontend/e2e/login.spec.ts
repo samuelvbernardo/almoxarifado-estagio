@@ -10,11 +10,22 @@ test("entra, mostra quem está logado e sai", async ({ page }) => {
   await page.getByLabel("Senha").fill(PASSWORD);
   await page.getByRole("button", { name: "Entrar" }).click();
 
-  await expect(page.getByText("Almoxarife de Teste · Almoxarife")).toBeVisible();
+  await expect(page).toHaveURL("/");
+
+  const header = page.locator("header");
+
+  await expect(
+    header.getByText("Almoxarife de Teste")
+  ).toBeVisible();
+
+  await expect(
+    header.getByText("Almoxarife", { exact: true })
+  ).toBeVisible();
 
   await page.getByRole("button", { name: "Sair" }).click();
   await expect(page).toHaveURL("/login");
 });
+
 
 test("senha errada mostra o aviso e não entra", async ({ page }) => {
   await page.goto("/login");
