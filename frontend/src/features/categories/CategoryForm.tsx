@@ -35,17 +35,15 @@ export function CategoryForm({ category, onDone }: { category?: Category; onDone
   });
 
   return (
-    <form onSubmit={onSubmit} className="flex items-start gap-2" noValidate>
+    <form onSubmit={onSubmit} className="grid gap-5" noValidate>
       <Field id="name" label={label("name")} error={errors.name?.message} {...form.register("name")} />
-      <div className="flex gap-2 pt-5.5">
-        <Button type="submit" disabled={isSubmitting}>
+      <div className="flex justify-end gap-2">
+        <Button type="submit" size="sm" disabled={isSubmitting}>
           {category ? "Salvar" : "Cadastrar"}
         </Button>
-        {category && (
-          <Button type="button" variant="ghost" onClick={onDone}>
-            Cancelar
-          </Button>
-        )}
+        <Button type="button" variant="outline" size="sm" onClick={onDone}>
+          Cancelar
+        </Button>
       </div>
     </form>
   );
