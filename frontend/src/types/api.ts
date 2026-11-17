@@ -231,6 +231,89 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/materials/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description CRUD de cadastro (RN05): grava quem criou/alterou, DELETE inativa e POST .../reactivate/ reativa.
+         *
+         *     Mostra só os ativos; ?is_active=false lista os inativos. Toda ação fica no registro de ações (RN15).
+         */
+        get: operations["v1_materials_list"];
+        put?: never;
+        /**
+         * @description CRUD de cadastro (RN05): grava quem criou/alterou, DELETE inativa e POST .../reactivate/ reativa.
+         *
+         *     Mostra só os ativos; ?is_active=false lista os inativos. Toda ação fica no registro de ações (RN15).
+         */
+        post: operations["v1_materials_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/materials/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description CRUD de cadastro (RN05): grava quem criou/alterou, DELETE inativa e POST .../reactivate/ reativa.
+         *
+         *     Mostra só os ativos; ?is_active=false lista os inativos. Toda ação fica no registro de ações (RN15).
+         */
+        get: operations["v1_materials_retrieve"];
+        /**
+         * @description CRUD de cadastro (RN05): grava quem criou/alterou, DELETE inativa e POST .../reactivate/ reativa.
+         *
+         *     Mostra só os ativos; ?is_active=false lista os inativos. Toda ação fica no registro de ações (RN15).
+         */
+        put: operations["v1_materials_update"];
+        post?: never;
+        /**
+         * @description CRUD de cadastro (RN05): grava quem criou/alterou, DELETE inativa e POST .../reactivate/ reativa.
+         *
+         *     Mostra só os ativos; ?is_active=false lista os inativos. Toda ação fica no registro de ações (RN15).
+         */
+        delete: operations["v1_materials_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description CRUD de cadastro (RN05): grava quem criou/alterou, DELETE inativa e POST .../reactivate/ reativa.
+         *
+         *     Mostra só os ativos; ?is_active=false lista os inativos. Toda ação fica no registro de ações (RN15).
+         */
+        patch: operations["v1_materials_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/materials/{id}/reactivate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description CRUD de cadastro (RN05): grava quem criou/alterou, DELETE inativa e POST .../reactivate/ reativa.
+         *
+         *     Mostra só os ativos; ?is_active=false lista os inativos. Toda ação fica no registro de ações (RN15).
+         */
+        post: operations["v1_materials_reactivate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -277,6 +360,65 @@ export interface components {
             /** Senha */
             password: string;
         };
+        /**
+         * @description Serializer de cadastro: a checagem de "já existe" também considera os inativos,
+         *     e texto não diferencia maiúsculas ("Limpeza" repete "limpeza").
+         *
+         *     Sem isto, repetir o nome de um cadastro inativo passaria na validação e quebraria no banco (erro 500).
+         */
+        Materials: {
+            readonly id: number;
+            readonly codigo: string;
+            /** Descrição */
+            descricao: string;
+            categoria: number;
+            unidade: components["schemas"]["UnidadeEnum"];
+            /**
+             * Estoque mínimo
+             * Format: decimal
+             */
+            estoque_minimo: string;
+            /** Localização */
+            localizacao: string;
+            /** Format: decimal */
+            readonly saldo_atual: string;
+            /**
+             * Custo médio
+             * Format: decimal
+             */
+            readonly custo_medio: string;
+            /** Ativo */
+            readonly is_active: boolean;
+            /**
+             * Criado em
+             * Format: date-time
+             */
+            readonly created_at: string;
+            /**
+             * Alterado em
+             * Format: date-time
+             */
+            readonly updated_at: string;
+        };
+        /**
+         * @description Serializer de cadastro: a checagem de "já existe" também considera os inativos,
+         *     e texto não diferencia maiúsculas ("Limpeza" repete "limpeza").
+         *
+         *     Sem isto, repetir o nome de um cadastro inativo passaria na validação e quebraria no banco (erro 500).
+         */
+        MaterialsRequest: {
+            /** Descrição */
+            descricao: string;
+            categoria: number;
+            unidade: components["schemas"]["UnidadeEnum"];
+            /**
+             * Estoque mínimo
+             * Format: decimal
+             */
+            estoque_minimo: string;
+            /** Localização */
+            localizacao: string;
+        };
         Me: {
             readonly id: number;
             /**
@@ -304,6 +446,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["Category"][];
+        };
+        PaginatedMaterialsList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Materials"][];
         };
         PaginatedSupplierList: {
             /** @example 123 */
@@ -335,6 +492,25 @@ export interface components {
         PatchedCategoryRequest: {
             /** Nome */
             name?: string;
+        };
+        /**
+         * @description Serializer de cadastro: a checagem de "já existe" também considera os inativos,
+         *     e texto não diferencia maiúsculas ("Limpeza" repete "limpeza").
+         *
+         *     Sem isto, repetir o nome de um cadastro inativo passaria na validação e quebraria no banco (erro 500).
+         */
+        PatchedMaterialsRequest: {
+            /** Descrição */
+            descricao?: string;
+            categoria?: number;
+            unidade?: components["schemas"]["UnidadeEnum"];
+            /**
+             * Estoque mínimo
+             * Format: decimal
+             */
+            estoque_minimo?: string;
+            /** Localização */
+            localizacao?: string;
         };
         /**
          * @description Serializer de cadastro: a checagem de "já existe" também considera os inativos,
@@ -398,6 +574,15 @@ export interface components {
             /** Format: email */
             email: string;
         };
+        /**
+         * @description * `UNID` - Unidade
+         *     * `KG` - Quilograma
+         *     * `PCT` - Pacote
+         *     * `CX` - Caixa
+         *     * `LTS` - Litros
+         * @enum {string}
+         */
+        UnidadeEnum: "UNID" | "KG" | "PCT" | "CX" | "LTS";
     };
     responses: never;
     parameters: never;
@@ -836,6 +1021,174 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Category"];
+                };
+            };
+        };
+    };
+    v1_materials_list: {
+        parameters: {
+            query?: {
+                /** @description Um número de página dentro do conjunto de resultados paginado. */
+                page?: number;
+                /** @description Um termo de busca. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedMaterialsList"];
+                };
+            };
+        };
+    };
+    v1_materials_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaterialsRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Materials"];
+                };
+            };
+        };
+    };
+    v1_materials_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Um valor inteiro único que identifica este Material. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Materials"];
+                };
+            };
+        };
+    };
+    v1_materials_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Um valor inteiro único que identifica este Material. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaterialsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Materials"];
+                };
+            };
+        };
+    };
+    v1_materials_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Um valor inteiro único que identifica este Material. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_materials_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Um valor inteiro único que identifica este Material. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedMaterialsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Materials"];
+                };
+            };
+        };
+    };
+    v1_materials_reactivate_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Um valor inteiro único que identifica este Material. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaterialsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Materials"];
                 };
             };
         };
