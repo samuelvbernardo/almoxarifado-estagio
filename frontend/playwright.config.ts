@@ -5,7 +5,8 @@ import { defineConfig } from "@playwright/test";
 // ou reaproveita o npm run dev que já estiver rodando.
 export default defineConfig({
   testDir: "e2e",
-  fullyParallel: true,
+  fullyParallel: false, // os testes são independentes, mas o front não aguenta abrir muitas telas ao mesmo tempo
+  workers: 1, // o front não aguenta abrir muitas telas ao mesmo tempo
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
