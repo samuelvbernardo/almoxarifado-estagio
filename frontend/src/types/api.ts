@@ -231,7 +231,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/materials/": {
+    "/api/v1/sectors/": {
         parameters: {
             query?: never;
             header?: never;
@@ -243,21 +243,21 @@ export interface paths {
          *
          *     Mostra só os ativos; ?is_active=false lista os inativos. Toda ação fica no registro de ações (RN15).
          */
-        get: operations["v1_materials_list"];
+        get: operations["v1_sectors_list"];
         put?: never;
         /**
          * @description CRUD de cadastro (RN05): grava quem criou/alterou, DELETE inativa e POST .../reactivate/ reativa.
          *
          *     Mostra só os ativos; ?is_active=false lista os inativos. Toda ação fica no registro de ações (RN15).
          */
-        post: operations["v1_materials_create"];
+        post: operations["v1_sectors_create"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/materials/{id}/": {
+    "/api/v1/sectors/{id}/": {
         parameters: {
             query?: never;
             header?: never;
@@ -269,20 +269,20 @@ export interface paths {
          *
          *     Mostra só os ativos; ?is_active=false lista os inativos. Toda ação fica no registro de ações (RN15).
          */
-        get: operations["v1_materials_retrieve"];
+        get: operations["v1_sectors_retrieve"];
         /**
          * @description CRUD de cadastro (RN05): grava quem criou/alterou, DELETE inativa e POST .../reactivate/ reativa.
          *
          *     Mostra só os ativos; ?is_active=false lista os inativos. Toda ação fica no registro de ações (RN15).
          */
-        put: operations["v1_materials_update"];
+        put: operations["v1_sectors_update"];
         post?: never;
         /**
          * @description CRUD de cadastro (RN05): grava quem criou/alterou, DELETE inativa e POST .../reactivate/ reativa.
          *
          *     Mostra só os ativos; ?is_active=false lista os inativos. Toda ação fica no registro de ações (RN15).
          */
-        delete: operations["v1_materials_destroy"];
+        delete: operations["v1_sectors_destroy"];
         options?: never;
         head?: never;
         /**
@@ -290,10 +290,10 @@ export interface paths {
          *
          *     Mostra só os ativos; ?is_active=false lista os inativos. Toda ação fica no registro de ações (RN15).
          */
-        patch: operations["v1_materials_partial_update"];
+        patch: operations["v1_sectors_partial_update"];
         trace?: never;
     };
-    "/api/v1/materials/{id}/reactivate/": {
+    "/api/v1/sectors/{id}/reactivate/": {
         parameters: {
             query?: never;
             header?: never;
@@ -307,7 +307,7 @@ export interface paths {
          *
          *     Mostra só os ativos; ?is_active=false lista os inativos. Toda ação fica no registro de ações (RN15).
          */
-        post: operations["v1_materials_reactivate_create"];
+        post: operations["v1_sectors_reactivate_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -360,65 +360,6 @@ export interface components {
             /** Senha */
             password: string;
         };
-        /**
-         * @description Serializer de cadastro: a checagem de "já existe" também considera os inativos,
-         *     e texto não diferencia maiúsculas ("Limpeza" repete "limpeza").
-         *
-         *     Sem isto, repetir o nome de um cadastro inativo passaria na validação e quebraria no banco (erro 500).
-         */
-        Materials: {
-            readonly id: number;
-            readonly codigo: string;
-            /** Descrição */
-            descricao: string;
-            categoria: number;
-            unidade: components["schemas"]["UnidadeEnum"];
-            /**
-             * Estoque mínimo
-             * Format: decimal
-             */
-            estoque_minimo: string;
-            /** Localização */
-            localizacao: string;
-            /** Format: decimal */
-            readonly saldo_atual: string;
-            /**
-             * Custo médio
-             * Format: decimal
-             */
-            readonly custo_medio: string;
-            /** Ativo */
-            readonly is_active: boolean;
-            /**
-             * Criado em
-             * Format: date-time
-             */
-            readonly created_at: string;
-            /**
-             * Alterado em
-             * Format: date-time
-             */
-            readonly updated_at: string;
-        };
-        /**
-         * @description Serializer de cadastro: a checagem de "já existe" também considera os inativos,
-         *     e texto não diferencia maiúsculas ("Limpeza" repete "limpeza").
-         *
-         *     Sem isto, repetir o nome de um cadastro inativo passaria na validação e quebraria no banco (erro 500).
-         */
-        MaterialsRequest: {
-            /** Descrição */
-            descricao: string;
-            categoria: number;
-            unidade: components["schemas"]["UnidadeEnum"];
-            /**
-             * Estoque mínimo
-             * Format: decimal
-             */
-            estoque_minimo: string;
-            /** Localização */
-            localizacao: string;
-        };
         Me: {
             readonly id: number;
             /**
@@ -447,7 +388,7 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Category"][];
         };
-        PaginatedMaterialsList: {
+        PaginatedSectorList: {
             /** @example 123 */
             count: number;
             /**
@@ -460,7 +401,7 @@ export interface components {
              * @example http://api.example.org/accounts/?page=2
              */
             previous?: string | null;
-            results: components["schemas"]["Materials"][];
+            results: components["schemas"]["Sector"][];
         };
         PaginatedSupplierList: {
             /** @example 123 */
@@ -499,18 +440,9 @@ export interface components {
          *
          *     Sem isto, repetir o nome de um cadastro inativo passaria na validação e quebraria no banco (erro 500).
          */
-        PatchedMaterialsRequest: {
-            /** Descrição */
-            descricao?: string;
-            categoria?: number;
-            unidade?: components["schemas"]["UnidadeEnum"];
-            /**
-             * Estoque mínimo
-             * Format: decimal
-             */
-            estoque_minimo?: string;
-            /** Localização */
-            localizacao?: string;
+        PatchedSectorRequest: {
+            /** Nome */
+            name?: string;
         };
         /**
          * @description Serializer de cadastro: a checagem de "já existe" também considera os inativos,
@@ -531,6 +463,39 @@ export interface components {
          * @enum {string}
          */
         ProfileEnum: "ADMIN" | "STOREKEEPER";
+        /**
+         * @description Serializer de cadastro: a checagem de "já existe" também considera os inativos,
+         *     e texto não diferencia maiúsculas ("Limpeza" repete "limpeza").
+         *
+         *     Sem isto, repetir o nome de um cadastro inativo passaria na validação e quebraria no banco (erro 500).
+         */
+        Sector: {
+            readonly id: number;
+            /** Nome */
+            name: string;
+            /** Ativo */
+            readonly is_active: boolean;
+            /**
+             * Criado em
+             * Format: date-time
+             */
+            readonly created_at: string;
+            /**
+             * Alterado em
+             * Format: date-time
+             */
+            readonly updated_at: string;
+        };
+        /**
+         * @description Serializer de cadastro: a checagem de "já existe" também considera os inativos,
+         *     e texto não diferencia maiúsculas ("Limpeza" repete "limpeza").
+         *
+         *     Sem isto, repetir o nome de um cadastro inativo passaria na validação e quebraria no banco (erro 500).
+         */
+        SectorRequest: {
+            /** Nome */
+            name: string;
+        };
         /**
          * @description Serializer de cadastro: a checagem de "já existe" também considera os inativos,
          *     e texto não diferencia maiúsculas ("Limpeza" repete "limpeza").
@@ -574,15 +539,6 @@ export interface components {
             /** Format: email */
             email: string;
         };
-        /**
-         * @description * `UNID` - Unidade
-         *     * `KG` - Quilograma
-         *     * `PCT` - Pacote
-         *     * `CX` - Caixa
-         *     * `LTS` - Litros
-         * @enum {string}
-         */
-        UnidadeEnum: "UNID" | "KG" | "PCT" | "CX" | "LTS";
     };
     responses: never;
     parameters: never;
@@ -1025,7 +981,7 @@ export interface operations {
             };
         };
     };
-    v1_materials_list: {
+    v1_sectors_list: {
         parameters: {
             query?: {
                 /** @description Um número de página dentro do conjunto de resultados paginado. */
@@ -1044,12 +1000,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginatedMaterialsList"];
+                    "application/json": components["schemas"]["PaginatedSectorList"];
                 };
             };
         };
     };
-    v1_materials_create: {
+    v1_sectors_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -1058,7 +1014,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["MaterialsRequest"];
+                "application/json": components["schemas"]["SectorRequest"];
             };
         };
         responses: {
@@ -1067,17 +1023,17 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Materials"];
+                    "application/json": components["schemas"]["Sector"];
                 };
             };
         };
     };
-    v1_materials_retrieve: {
+    v1_sectors_retrieve: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                /** @description Um valor inteiro único que identifica este Material. */
+                /** @description Um valor inteiro único que identifica este Setor. */
                 id: number;
             };
             cookie?: never;
@@ -1089,24 +1045,24 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Materials"];
+                    "application/json": components["schemas"]["Sector"];
                 };
             };
         };
     };
-    v1_materials_update: {
+    v1_sectors_update: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                /** @description Um valor inteiro único que identifica este Material. */
+                /** @description Um valor inteiro único que identifica este Setor. */
                 id: number;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["MaterialsRequest"];
+                "application/json": components["schemas"]["SectorRequest"];
             };
         };
         responses: {
@@ -1115,17 +1071,17 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Materials"];
+                    "application/json": components["schemas"]["Sector"];
                 };
             };
         };
     };
-    v1_materials_destroy: {
+    v1_sectors_destroy: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                /** @description Um valor inteiro único que identifica este Material. */
+                /** @description Um valor inteiro único que identifica este Setor. */
                 id: number;
             };
             cookie?: never;
@@ -1141,19 +1097,19 @@ export interface operations {
             };
         };
     };
-    v1_materials_partial_update: {
+    v1_sectors_partial_update: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                /** @description Um valor inteiro único que identifica este Material. */
+                /** @description Um valor inteiro único que identifica este Setor. */
                 id: number;
             };
             cookie?: never;
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PatchedMaterialsRequest"];
+                "application/json": components["schemas"]["PatchedSectorRequest"];
             };
         };
         responses: {
@@ -1162,24 +1118,24 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Materials"];
+                    "application/json": components["schemas"]["Sector"];
                 };
             };
         };
     };
-    v1_materials_reactivate_create: {
+    v1_sectors_reactivate_create: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                /** @description Um valor inteiro único que identifica este Material. */
+                /** @description Um valor inteiro único que identifica este Setor. */
                 id: number;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["MaterialsRequest"];
+                "application/json": components["schemas"]["SectorRequest"];
             };
         };
         responses: {
@@ -1188,7 +1144,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Materials"];
+                    "application/json": components["schemas"]["Sector"];
                 };
             };
         };
