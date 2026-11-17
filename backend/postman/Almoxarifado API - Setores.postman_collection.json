@@ -1,0 +1,603 @@
+{
+  "info": {
+    "_postman_id": "42674da3-b9f6-4295-8d28-bd55d935b338",
+    "name": "Almoxarifado API - Setores",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "50347042",
+    "_collection_link": "https://go.postman.co/collection/50347042-42674da3-b9f6-4295-8d28-bd55d935b338?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "// Guarda o token CSRF que a API entrega no Set-Cookie do login.",
+                  "let token = '';",
+                  "pm.response.headers.each(function (h) {",
+                  "    if (String(h.key).toLowerCase() === 'set-cookie') {",
+                  "        const m = String(h.value).match(/csrftoken=([^;]+)/);",
+                  "        if (m) { token = m[1]; }",
+                  "    }",
+                  "});",
+                  "console.log('csrf lido do Set-Cookie, tamanho:', token.length);",
+                  "if (token) { pm.collectionVariables.set('csrf_token', token); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login",
+                ""
+              ]
+            },
+            "description": "Faça o login primeiro. O cookie 'access' é guardado pelo Postman e enviado nas próximas requisições."
+          },
+          "response": []
+        },
+        {
+          "name": "Quem sou eu (me)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/me/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me",
+                ""
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Setores (RF03)",
+      "item": [
+        {
+          "name": "Listar (ativos)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Retorna a lista de setores\", function () {\r\n    const resposta = pm.response.json();\r\n\r\n    pm.expect(resposta).to.have.property(\"results\");\r\n    pm.expect(resposta.results).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Exibe apenas setores ativos\", function () {\r\n    const resposta = pm.response.json();\r\n\r\n    resposta.results.forEach(function (setor) {\r\n        pm.expect(setor.is_active).to.eql(true);\r\n    });\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sectors/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sectors",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar (inativos)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Retorna apenas setores inativos\", function () {\r\n    const resposta = pm.response.json();\r\n\r\n    pm.expect(resposta).to.have.property(\"results\");\r\n\r\n    resposta.results.forEach(function (setor) {\r\n        pm.expect(setor.is_active).to.eql(false);\r\n    });\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sectors/?is_active=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sectors",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "is_active",
+                  "value": "false"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Criar setor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code 201\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test(\"Retorna os dados do setor\", function () {\r\n    const resposta = pm.response.json();\r\n\r\n    pm.expect(resposta).to.have.property(\"id\");\r\n    pm.expect(resposta).to.have.property(\"name\");\r\n    pm.expect(resposta).to.have.property(\"is_active\");\r\n});\r\n\r\npm.test(\"Setor criado está ativo\", function () {\r\n    const resposta = pm.response.json();\r\n\r\n    pm.expect(resposta.is_active).to.eql(true);\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Setor de Limpeza\"\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sectors/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sectors",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Editar setor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Retorna os dados atualizados\", function () {\r\n    const resposta = pm.response.json();\r\n\r\n    pm.expect(resposta).to.have.property(\"id\");\r\n    pm.expect(resposta).to.have.property(\"name\");\r\n    pm.expect(resposta).to.have.property(\"updated_at\");\r\n});\r\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Setor de Tecnologia da Informação Teste\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sectors/2/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sectors",
+                "2",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inativar setor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code 204\", function () {\r\n    pm.response.to.have.status(204);\r\n});\r\n\r\npm.test(\"Retorna resposta sem conteúdo\", function () {\r\n    pm.expect(pm.response.text()).to.eql(\"\");\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sectors/2/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sectors",
+                "2",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reativar setor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Setor foi reativado\", function () {\r\n    const resposta = pm.response.json();\r\n\r\n    pm.expect(resposta.is_active).to.eql(true);\r\n});\r\n\r\npm.test(\"Retorna os dados do setor\", function () {\r\n    const resposta = pm.response.json();\r\n\r\n    pm.expect(resposta).to.have.property(\"id\");\r\n    pm.expect(resposta).to.have.property(\"name\");\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sectors/2/reactivate/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sectors",
+                "2",
+                "reactivate",
+                ""
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Casos de erro (esperados)",
+      "item": [
+        {
+          "name": "Cadastrar setor sem nome (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"Retorna mensagem de erro\", function () {\r\n    const resposta = pm.response.json();\r\n\r\n    pm.expect(resposta).to.have.property(\"message\");\r\n    pm.expect(resposta).to.have.property(\"fields\");\r\n});\r\n\r\npm.test(\"Informa que o nome não pode ficar em branco\", function () {\r\n    const resposta = pm.response.json();\r\n\r\n    pm.expect(resposta.fields.name[0]).to.eql(\r\n        \"Este campo não pode estar em branco.\"\r\n    );\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sectors/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sectors",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar setor inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () {\r\n    pm.response.to.have.status(404);\r\n});\r\n\r\npm.test(\"Retorna mensagem de erro\", function () {\r\n    const resposta = pm.response.json();\r\n\r\n    pm.expect(resposta).to.have.property(\"message\");\r\n    pm.expect(resposta).to.have.property(\"fields\");\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sectors/9999/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sectors",
+                "9999",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Editar setor inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () {\r\n    pm.response.to.have.status(404);\r\n});\r\n\r\npm.test(\"Retorna mensagem de erro\", function () {\r\n    const resposta = pm.response.json();\r\n\r\n    pm.expect(resposta).to.have.property(\"message\");\r\n    pm.expect(resposta).to.have.property(\"fields\");\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Setor Inexistente \"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sectors/9999/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sectors",
+                "9999",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inativar setor inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () {\r\n    pm.response.to.have.status(404);\r\n});\r\n\r\npm.test(\"Retorna mensagem de erro\", function () {\r\n    const resposta = pm.response.json();\r\n\r\n    pm.expect(resposta).to.have.property(\"message\");\r\n    pm.expect(resposta).to.have.property(\"fields\");\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sectors/9999/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sectors",
+                "9999",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reativar setor inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () {\r\n    pm.response.to.have.status(404);\r\n});\r\n\r\npm.test(\"Retorna mensagem de erro\", function () {\r\n    const resposta = pm.response.json();\r\n\r\n    pm.expect(resposta).to.have.property(\"message\");\r\n    pm.expect(resposta).to.have.property(\"fields\");\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sectors/9999/reactivate/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sectors",
+                "9999",
+                "reactivate",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cadastrar setor com nome duplicado (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"Retorna mensagem de erro\", function () {\r\n    const resposta = pm.response.json();\r\n\r\n    pm.expect(resposta).to.have.property(\"message\");\r\n    pm.expect(resposta).to.have.property(\"fields\");\r\n});\r\n\r\npm.test(\"Informa que o nome já existe\", function () {\r\n    const resposta = pm.response.json();\r\n\r\n    pm.expect(resposta.fields.name[0]).to.eql(\r\n        \"Setor com este Nome já existe.\"\r\n    );\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"SECRETARIA DE EDUCAÇÃO\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sectors/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sectors",
+                ""
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Django exige o token CSRF no header nas requisicoes que alteram dados (POST/PATCH/DELETE).",
+          "// Usa o token guardado no login (variavel csrf_token); se nao houver, tenta o cookie do Postman.",
+          "const doLogin = pm.collectionVariables.get('csrf_token');",
+          "const doCookie = pm.cookies.get('csrftoken');",
+          "const token = (doLogin || doCookie || '').replace(/[\"\\s]/g, '');",
+          "console.log('csrf: variavel =', (doLogin || '').length, '| cookie =', (doCookie || '').length);",
+          "if (token) {",
+          "    pm.request.headers.upsert({ key: 'X-CSRFToken', value: token });",
+          "} else {",
+          "    console.warn('Sem token CSRF: rode o Login primeiro.');",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "supplierPath",
+      "value": "Suppliers"
+    },
+    {
+      "key": "supplier_id",
+      "value": ""
+    },
+    {
+      "key": "email",
+      "value": "COLOQUE_SEU_EMAIL"
+    },
+    {
+      "key": "password",
+      "value": "COLOQUE_SUA_SENHA"
+    },
+    {
+      "key": "csrf_token",
+      "value": ""
+    }
+  ]
+}
