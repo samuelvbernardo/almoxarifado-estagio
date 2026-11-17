@@ -314,6 +314,89 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sectors/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description CRUD de cadastro (RN05): grava quem criou/alterou, DELETE inativa e POST .../reactivate/ reativa.
+         *
+         *     Mostra só os ativos; ?is_active=false lista os inativos. Toda ação fica no registro de ações (RN15).
+         */
+        get: operations["v1_sectors_list"];
+        put?: never;
+        /**
+         * @description CRUD de cadastro (RN05): grava quem criou/alterou, DELETE inativa e POST .../reactivate/ reativa.
+         *
+         *     Mostra só os ativos; ?is_active=false lista os inativos. Toda ação fica no registro de ações (RN15).
+         */
+        post: operations["v1_sectors_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sectors/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description CRUD de cadastro (RN05): grava quem criou/alterou, DELETE inativa e POST .../reactivate/ reativa.
+         *
+         *     Mostra só os ativos; ?is_active=false lista os inativos. Toda ação fica no registro de ações (RN15).
+         */
+        get: operations["v1_sectors_retrieve"];
+        /**
+         * @description CRUD de cadastro (RN05): grava quem criou/alterou, DELETE inativa e POST .../reactivate/ reativa.
+         *
+         *     Mostra só os ativos; ?is_active=false lista os inativos. Toda ação fica no registro de ações (RN15).
+         */
+        put: operations["v1_sectors_update"];
+        post?: never;
+        /**
+         * @description CRUD de cadastro (RN05): grava quem criou/alterou, DELETE inativa e POST .../reactivate/ reativa.
+         *
+         *     Mostra só os ativos; ?is_active=false lista os inativos. Toda ação fica no registro de ações (RN15).
+         */
+        delete: operations["v1_sectors_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description CRUD de cadastro (RN05): grava quem criou/alterou, DELETE inativa e POST .../reactivate/ reativa.
+         *
+         *     Mostra só os ativos; ?is_active=false lista os inativos. Toda ação fica no registro de ações (RN15).
+         */
+        patch: operations["v1_sectors_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/sectors/{id}/reactivate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description CRUD de cadastro (RN05): grava quem criou/alterou, DELETE inativa e POST .../reactivate/ reativa.
+         *
+         *     Mostra só os ativos; ?is_active=false lista os inativos. Toda ação fica no registro de ações (RN15).
+         */
+        post: operations["v1_sectors_reactivate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -462,6 +545,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Materials"][];
         };
+        PaginatedSectorList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Sector"][];
+        };
         PaginatedSupplierList: {
             /** @example 123 */
             count: number;
@@ -518,6 +616,16 @@ export interface components {
          *
          *     Sem isto, repetir o nome de um cadastro inativo passaria na validação e quebraria no banco (erro 500).
          */
+        PatchedSectorRequest: {
+            /** Nome */
+            name?: string;
+        };
+        /**
+         * @description Serializer de cadastro: a checagem de "já existe" também considera os inativos,
+         *     e texto não diferencia maiúsculas ("Limpeza" repete "limpeza").
+         *
+         *     Sem isto, repetir o nome de um cadastro inativo passaria na validação e quebraria no banco (erro 500).
+         */
         PatchedSupplierRequest: {
             razao_social?: string;
             cnpj?: string;
@@ -531,6 +639,39 @@ export interface components {
          * @enum {string}
          */
         ProfileEnum: "ADMIN" | "STOREKEEPER";
+        /**
+         * @description Serializer de cadastro: a checagem de "já existe" também considera os inativos,
+         *     e texto não diferencia maiúsculas ("Limpeza" repete "limpeza").
+         *
+         *     Sem isto, repetir o nome de um cadastro inativo passaria na validação e quebraria no banco (erro 500).
+         */
+        Sector: {
+            readonly id: number;
+            /** Nome */
+            name: string;
+            /** Ativo */
+            readonly is_active: boolean;
+            /**
+             * Criado em
+             * Format: date-time
+             */
+            readonly created_at: string;
+            /**
+             * Alterado em
+             * Format: date-time
+             */
+            readonly updated_at: string;
+        };
+        /**
+         * @description Serializer de cadastro: a checagem de "já existe" também considera os inativos,
+         *     e texto não diferencia maiúsculas ("Limpeza" repete "limpeza").
+         *
+         *     Sem isto, repetir o nome de um cadastro inativo passaria na validação e quebraria no banco (erro 500).
+         */
+        SectorRequest: {
+            /** Nome */
+            name: string;
+        };
         /**
          * @description Serializer de cadastro: a checagem de "já existe" também considera os inativos,
          *     e texto não diferencia maiúsculas ("Limpeza" repete "limpeza").
@@ -1189,6 +1330,174 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Materials"];
+                };
+            };
+        };
+    };
+    v1_sectors_list: {
+        parameters: {
+            query?: {
+                /** @description Um número de página dentro do conjunto de resultados paginado. */
+                page?: number;
+                /** @description Um termo de busca. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedSectorList"];
+                };
+            };
+        };
+    };
+    v1_sectors_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SectorRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sector"];
+                };
+            };
+        };
+    };
+    v1_sectors_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Um valor inteiro único que identifica este Setor. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sector"];
+                };
+            };
+        };
+    };
+    v1_sectors_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Um valor inteiro único que identifica este Setor. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SectorRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sector"];
+                };
+            };
+        };
+    };
+    v1_sectors_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Um valor inteiro único que identifica este Setor. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_sectors_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Um valor inteiro único que identifica este Setor. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedSectorRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sector"];
+                };
+            };
+        };
+    };
+    v1_sectors_reactivate_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Um valor inteiro único que identifica este Setor. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SectorRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sector"];
                 };
             };
         };
