@@ -217,7 +217,8 @@ export function EntryPage() {
     setFormError(["Entrada não registrada.", error.message, ...others, "Os dados preenchidos foram mantidos; corrija e tente de novo."].join(" "));
   };
 
-  const onSubmit = form.handleSubmit(
+  const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    void form.handleSubmit(
     async (values) => {
       if (create.isPending) return;
       setSuccess(undefined);
@@ -268,8 +269,9 @@ export function EntryPage() {
       setFormError(undefined);
       setItemsError(itemsProblem());
     },
-  );
-
+  )(event);
+  };
+  
   const onCancel = () => {
     form.reset(EMPTY_HEADER);
     setItems([]);
