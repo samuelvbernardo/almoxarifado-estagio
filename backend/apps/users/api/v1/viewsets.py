@@ -8,17 +8,22 @@ from rest_framework import viewsets
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.decorators import action
 from rest_framework.exceptions import AuthenticationFailed, Throttled, ValidationError
+from rest_framework.filters import SearchFilter
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
+from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from apps.core.permissions import HasProfile
+from apps.core.viewsets import SoftDeleteModelViewSet
 from apps.users.authentication import ACCESS_COOKIE, REFRESH_COOKIE, REFRESH_COOKIE_PATH
 from apps.users.backends import locked_until
+from apps.users.enums import Profile
 from apps.users.models import User
 
-from .serializers import LoginSerializer, MeSerializer, PasswordSerializer
+from .serializers import LoginSerializer, MeSerializer, PasswordSerializer, UserSerializer
 
 
 def set_token_cookie(response, name, token, path="/"):
@@ -107,3 +112,16 @@ class AuthViewSet(viewsets.ViewSet):
         response = Response(status=204)
         start_session(response, request.user)  # e abre uma nova para quem trocou
         return response
+
+
+class UserViewSet(SoftDeleteModelViewSet):
+    queryset = User.objects.all()
+    serializer_class = UserSerializer
+    permission_classes = [HasProfile(Profile.ADMIN)]
+    filter_backends = [SearchFilter]
+    search_fields = ["name", "email"]
+
+    def perform_destroy(self, instance):
+        super().perform_destroy(instance)
+        open_tokens = OutstandingToken.objects.filter(user=instance, blacklistedtoken__isnull=True)
+        BlacklistedToken.objects.bulk_create([BlacklistedToken(token=token) for token in open_tokens])
