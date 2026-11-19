@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Almoxarifado API",
-    "description": "Coleção da API do Almoxarifado (backend Django).\n\n**Antes:** backend no ar (`npm run dev:all` ou `docker compose up -d`) e usuários de teste carregados (`docker compose exec backend python manage.py loaddata dev`).\n\n**Como usar:**\n1. Rode *1. Autenticação › Entrar como Administrador* (ou Almoxarife).\n2. Depois, qualquer requisição. Os cookies da sessão vão sozinhos, e o script da coleção envia o cabeçalho `X-CSRFToken` que o Django exige em toda requisição que altera dados.\n3. Para testar tudo de uma vez: botão direito na coleção › *Run collection*. As pastas estão na ordem certa; cada rodada cria uma categoria de teste.\n\nAs variáveis (endereço, e-mails, senha dos usuários de teste) ficam na aba *Variables* da coleção. Todas começam com `almox` para não serem trocadas por variáveis de mesmo nome de um ambiente (environment) selecionado.",
+    "description": "Coleção da API do Almoxarifado (backend Django).\n\n**Antes:** backend no ar (`npm run dev:all` ou `docker compose up -d`) e usuários de teste carregados (`docker compose exec backend python manage.py loaddata dev`).\n\n**Como usar:**\n1. Rode *1. Autenticação › Entrar como Administrador* (ou Almoxarife).\n2. Depois, qualquer requisição. Os cookies da sessão vão sozinhos, e o script da coleção envia o cabeçalho `X-CSRFToken` que o Django exige em toda requisição que altera dados.\n3. Para testar tudo de uma vez: botão direito na coleção › *Run collection*. As pastas estão na ordem certa; cada rodada cria uma categoria e um usuário de teste.\n\nAs variáveis (endereço, e-mails, senha dos usuários de teste) ficam na aba *Variables* da coleção. Todas começam com `almox` para não serem trocadas por variáveis de mesmo nome de um ambiente (environment) selecionado.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "event": [
@@ -52,6 +52,16 @@
       "key": "almoxCategoryName",
       "value": "",
       "description": "Preenchida por Categorias › Cadastrar"
+    },
+    {
+      "key": "almoxUserId",
+      "value": "",
+      "description": "Preenchida por Usuários › Cadastrar"
+    },
+    {
+      "key": "almoxUserEmail",
+      "value": "",
+      "description": "Preenchida por Usuários › Cadastrar"
     }
   ],
   "item": [
@@ -694,7 +704,428 @@
       ]
     },
     {
-      "name": "3. Documentação",
+      "name": "3. Usuários",
+      "description": "Gerenciamento de usuários (RF02, RN05). Restrito ao perfil **Administrador**. Rodando a pasta em ordem, as requisições usam o usuário criado em *Cadastrar*.",
+      "item": [
+        {
+          "name": "Listar",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/users/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Busca por nome ou e-mail",
+                  "disabled": true
+                },
+                {
+                  "key": "is_active",
+                  "value": "false",
+                  "description": "`false` lista os inativos",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Página",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Lista paginada (20 por página) só com os usuários ativos. Resposta: `{count, next, previous, results}`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"listou\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"paginada\", () => pm.expect(pm.response.json()).to.have.property(\"results\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nomes dos campos (OPTIONS)",
+          "request": {
+            "method": "OPTIONS",
+            "header": [],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/users/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                ""
+              ]
+            },
+            "description": "Os nomes dos campos em português (`labels`, vindos do `verbose_name`)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"respondeu\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"traz os labels\", () => pm.expect(pm.response.json().labels).to.have.property(\"email\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cadastrar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/users/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                ""
+              ]
+            },
+            "description": "Cria um usuário com e-mail único (usa a hora atual) e senha forte (RNF14). Guarda o `id` e o e-mail para as próximas requisições.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Usuário Postman {{$timestamp}}\",\n  \"email\": \"postman.{{$timestamp}}@dev.local\",\n  \"profile\": \"STOREKEEPER\",\n  \"password\": \"SenhaForte@2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"cadastrou\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"não devolve password\", () => pm.expect(pm.response.json()).to.not.have.property(\"password\"));",
+                  "pm.collectionVariables.set(\"almoxUserId\", pm.response.json().id);",
+                  "pm.collectionVariables.set(\"almoxUserEmail\", pm.response.json().email);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cadastrar com e-mail repetido (exemplo de erro)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/users/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                ""
+              ]
+            },
+            "description": "Mostra a validação de e-mail único (RN05) e o formato único de erro da API.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Usuário Duplicado\",\n  \"email\": \"{{almoxUserEmail}}\",\n  \"profile\": \"STOREKEEPER\",\n  \"password\": \"SenhaForte@2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"recusou o e-mail repetido\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"erro no campo email\", () => pm.expect(pm.response.json().fields).to.have.property(\"email\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cadastrar com senha fraca (exemplo recusado pela RNF14)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/users/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                ""
+              ]
+            },
+            "description": "Mostra a regra de senha forte recusando senha sem todos os critérios (RNF14).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Usuário Senha Fraca\",\n  \"email\": \"senhafraca.{{$timestamp}}@dev.local\",\n  \"profile\": \"STOREKEEPER\",\n  \"password\": \"fraca\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"recusou a senha fraca\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"erro no campo password\", () => pm.expect(pm.response.json().fields).to.have.property(\"password\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detalhar",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/users/{{almoxUserId}}/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "{{almoxUserId}}",
+                ""
+              ]
+            },
+            "description": "Um usuário, com quem criou/alterou e quando (RN05)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"achou\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Alterar um campo (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/users/{{almoxUserId}}/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "{{almoxUserId}}",
+                ""
+              ]
+            },
+            "description": "Altera só os campos enviados (ex.: nome ou perfil). A alteração entra no registro de ações (RN15).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Usuário Postman alterado {{$timestamp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"alterou\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inativar (DELETE)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/users/{{almoxUserId}}/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "{{almoxUserId}}",
+                ""
+              ]
+            },
+            "description": "Não apaga: inativa (RN05) e revoga imediatamente as sessões ativas do usuário."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"inativou\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar inativos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/users/?is_active=false&search={{almoxUserEmail}}",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "is_active",
+                  "value": "false",
+                  "description": "Só os inativos"
+                },
+                {
+                  "key": "search",
+                  "value": "{{almoxUserEmail}}",
+                  "description": "O usuário desta rodada"
+                }
+              ]
+            },
+            "description": "Com `?is_active=false`, a lista traz só os inativos."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"listou\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"o usuário inativado está aqui\", () => {",
+                  "    const ids = pm.response.json().results.map((u) => u.id);",
+                  "    pm.expect(ids).to.include(Number(pm.collectionVariables.get(\"almoxUserId\")));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reativar",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/users/{{almoxUserId}}/reactivate/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "{{almoxUserId}}",
+                "reactivate",
+                ""
+              ]
+            },
+            "description": "Volta o usuário inativo para as listas."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"reativou\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"ativo de novo\", () => pm.expect(pm.response.json().is_active).to.be.true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Documentação",
       "description": "O Swagger, com todos os endpoints, fica em {{almoxBaseUrl}}/api/docs/ (abra no navegador).",
       "item": [
         {
@@ -737,7 +1168,7 @@
       ]
     },
     {
-      "name": "4. Sair",
+      "name": "5. Sair",
       "item": [
         {
           "name": "Sair",
