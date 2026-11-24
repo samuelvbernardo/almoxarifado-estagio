@@ -40,7 +40,7 @@ class Materials(SoftDeleteModel):
     # RN01: só mudam por movimentações. editable=False também deixa read-only no DRF.
     saldo_atual = models.DecimalField(_("Saldo atual"), max_digits=12, decimal_places=3, default=Decimal("0"), editable=False)
     # ajuste a precisão à regra de custo médio do projeto
-    custo_medio = models.DecimalField(_("Custo médio"), max_digits=12, decimal_places=2, default=Decimal("0"), editable=False)
+    custo_medio = models.DecimalField(_("Custo médio"), max_digits=14, decimal_places=4, default=Decimal("0"), editable=False)
 
     class Meta:
         verbose_name = _("Material")
