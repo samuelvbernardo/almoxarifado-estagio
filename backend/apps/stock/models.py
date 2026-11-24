@@ -1,8 +1,195 @@
-"""Movimentações de estoque (RN01-RN04, RN12).
 
-- StockMovement: cada entrada, saída ou ajuste de um material, com saldo e custo médio depois dela.
-- StockEntry: o cabeçalho da nota fiscal (RF07, RN10); os itens são as movimentações de entrada.
-- StockExit: a saída para um setor (RF08), com comprovante (RF09, RN14); os itens são as movimentações de saída.
+from django.db import models
+from django.db.models import Q
+from django.utils.translation import gettext_lazy as _
+from django.core.exceptions import ValidationError
 
-Nada aqui é apagado nem editado (RN03). Quem grava é o núcleo em services.py.
-"""
+from apps.core.models import BaseModel
+from apps.materials.models import Materials
+from apps.sectors.models import Sector
+from apps.stock.enums import AdjustmentReason, MovementType
+from apps.suppliers.models import Suppliers
+
+
+class StockEntry(BaseModel):
+    supplier = models.ForeignKey(
+        Suppliers,
+        on_delete=models.PROTECT,
+        related_name="stock_entries",
+        verbose_name=_("Fornecedor"),
+    )
+    invoice_series = models.CharField(
+        _("Série da nota fiscal"),
+        max_length=50,
+    )
+    invoice_number = models.CharField(
+        _("Número da nota fiscal"),
+        max_length=50,
+    )
+    issue_date = models.DateField(_("Data de emissão"))
+    arrival_date = models.DateField(_("Data de chegada"))
+
+    class Meta:
+        verbose_name = _("Entrada de estoque")
+        verbose_name_plural = _("Entradas de estoque")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["supplier", "invoice_series", "invoice_number"],
+                name="stock_entry_invoice_unique",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.invoice_series}/{self.invoice_number}"
+
+
+class StockExit(BaseModel):
+    sector = models.ForeignKey(
+        Sector,
+        on_delete=models.PROTECT,
+        related_name="stock_exits",
+        verbose_name=_("Setor de destino"),
+    )
+
+    class Meta:
+        verbose_name = _("Saída de estoque")
+        verbose_name_plural = _("Saídas de estoque")
+
+    def __str__(self):
+        return f"Saída para {self.sector.name}"
+
+class StockMovementQuerySet(models.QuerySet):
+    def delete(self):
+        raise ValidationError(
+            "Movimentações registradas não podem ser excluídas."
+        )
+
+class StockMovement(BaseModel):
+   
+    
+    objects = StockMovementQuerySet.as_manager()
+      
+    material = models.ForeignKey(
+        Materials,
+        on_delete=models.PROTECT,
+        related_name="movements",
+        verbose_name=_("Material"),
+    )
+    entry = models.ForeignKey(
+        StockEntry,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="movements",
+        verbose_name=_("Entrada"),
+    )
+    exit = models.ForeignKey(
+        StockExit,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="movements",
+        verbose_name=_("Saída"),
+    )
+    movement_type = models.CharField(
+        _("Tipo de movimentação"),
+        max_length=10,
+        choices=MovementType.choices,
+    )
+    quantity = models.DecimalField(
+        _("Quantidade"),
+        max_digits=12,
+        decimal_places=3,
+    )
+    unit_value = models.DecimalField(
+        _("Valor unitário"),
+        max_digits=14,
+        decimal_places=4,
+    )
+    balance_after = models.DecimalField(
+        _("Saldo após movimentação"),
+        max_digits=12,
+        decimal_places=3,
+    )
+    average_cost_after = models.DecimalField(
+        _("Custo médio após movimentação"),
+        max_digits=14,
+        decimal_places=4,
+    )
+    adjustment_reason = models.CharField(
+        _("Motivo do ajuste"),
+        max_length=20,
+        choices=AdjustmentReason.choices,
+        null=True,
+        blank=True,
+    )
+    justification = models.TextField(
+        _("Justificativa"),
+        blank=True,
+    )
+
+    class Meta:
+        verbose_name = _("Movimentação de estoque")
+        verbose_name_plural = _("Movimentações de estoque")
+        constraints = [
+            models.CheckConstraint(
+                condition=~Q(quantity=0),
+                name="stock_movement_quantity_nonzero",
+            ),
+            models.CheckConstraint(
+                condition=Q(unit_value__gte=0),
+                name="stock_movement_unit_value_nonnegative",
+            ),
+            models.CheckConstraint(
+                condition=Q(balance_after__gte=0),
+                name="stock_movement_balance_nonnegative",
+            ),
+            models.CheckConstraint(
+                condition=Q(average_cost_after__gte=0),
+                name="stock_movement_average_cost_nonnegative",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    Q(
+                        movement_type=MovementType.ENTRADA,
+                        quantity__gt=0,
+                        entry__isnull=False,
+                        exit__isnull=True,
+                        adjustment_reason__isnull=True,
+                    )
+                    | Q(
+                        movement_type=MovementType.SAIDA,
+                        quantity__lt=0,
+                        entry__isnull=True,
+                        exit__isnull=False,
+                        adjustment_reason__isnull=True,
+                    )
+                    | Q(
+                        movement_type=MovementType.AJUSTE,
+                        entry__isnull=True,
+                        exit__isnull=True,
+                        adjustment_reason__isnull=False,
+                    )
+                ),
+                name="stock_movement_type_consistency",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.get_movement_type_display()} - {self.material}"
+
+    def save(self, *args, **kwargs):
+        if self.pk and type(self).objects.filter(pk=self.pk).exists():
+            raise ValidationError(
+                "Movimentações registradas não podem ser alteradas."
+            )
+
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError(
+            "Movimentações registradas não podem ser excluídas."
+        )
+
+
+
