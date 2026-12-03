@@ -10,7 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { CATEGORIES_URL, useCategories, useSetCategoryActive, type Category } from "@/services/categories";
 import { useLabels } from "@/services/labels";
 
-import { CategoryForm } from "./CategoryForm";
+import { CategoryForm } from "../categories/CategoryForm";
 
 export function CategoriesPage() {
   const [search, setSearch] = useState("");
