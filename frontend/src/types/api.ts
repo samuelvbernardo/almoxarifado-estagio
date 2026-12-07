@@ -397,6 +397,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/stock-entries/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_stock_entries_list"];
+        put?: never;
+        post: operations["v1_stock_entries_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-entries/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_stock_entries_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["v1_stock_entries_partial_update"];
+        trace?: never;
+    };
     "/api/v1/stock-movements/": {
         parameters: {
             query?: never;
@@ -694,6 +726,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Sector"][];
         };
+        PaginatedStockEntryList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["StockEntry"][];
+        };
         PaginatedStockMovementList: {
             /** @example 123 */
             count: number;
@@ -784,6 +831,15 @@ export interface components {
             /** Nome */
             name?: string;
         };
+        PatchedStockEntryHeaderUpdateRequest: {
+            supplier?: number;
+            invoice_series?: string;
+            invoice_number?: string;
+            /** Format: date */
+            issue_date?: string;
+            /** Format: date */
+            arrival_date?: string;
+        };
         /**
          * @description Serializer de cadastro: a checagem de "já existe" também considera os inativos,
          *     e texto não diferencia maiúsculas ("Limpeza" repete "limpeza").
@@ -854,6 +910,96 @@ export interface components {
         SectorRequest: {
             /** Nome */
             name: string;
+        };
+        StockEntry: {
+            readonly id: number;
+            /** Fornecedor */
+            readonly supplier: number;
+            /** Série da nota fiscal */
+            readonly invoice_series: string;
+            /** Número da nota fiscal */
+            readonly invoice_number: string;
+            /**
+             * Data de emissão
+             * Format: date
+             */
+            readonly issue_date: string;
+            /**
+             * Data de chegada
+             * Format: date
+             */
+            readonly arrival_date: string;
+            /** Criado por */
+            readonly created_by: number | null;
+            /**
+             * Criado em
+             * Format: date-time
+             */
+            readonly created_at: string;
+            /** Alterado por */
+            readonly updated_by: number | null;
+            /**
+             * Alterado em
+             * Format: date-time
+             */
+            readonly updated_at: string;
+            readonly movements: components["schemas"]["StockMovement"][];
+            readonly header_audits: components["schemas"]["StockEntryHeaderAudit"][];
+        };
+        StockEntryCreate: {
+            supplier: number;
+            invoice_series: string;
+            invoice_number: string;
+            /** Format: date */
+            issue_date: string;
+            /** Format: date */
+            arrival_date: string;
+            items: components["schemas"]["StockEntryItemInput"][];
+        };
+        StockEntryCreateRequest: {
+            supplier: number;
+            invoice_series: string;
+            invoice_number: string;
+            /** Format: date */
+            issue_date: string;
+            /** Format: date */
+            arrival_date: string;
+            items: components["schemas"]["StockEntryItemInputRequest"][];
+        };
+        StockEntryHeaderAudit: {
+            readonly id: number;
+            /** Alterado por */
+            readonly changed_by: number;
+            /**
+             * Alterado em
+             * Format: date-time
+             */
+            readonly changed_at: string;
+            /** Alterações */
+            readonly changes: unknown;
+        };
+        StockEntryHeaderUpdate: {
+            supplier?: number;
+            invoice_series?: string;
+            invoice_number?: string;
+            /** Format: date */
+            issue_date?: string;
+            /** Format: date */
+            arrival_date?: string;
+        };
+        StockEntryItemInput: {
+            material: number;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            unit_value: string;
+        };
+        StockEntryItemInputRequest: {
+            material: number;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            unit_value: string;
         };
         StockMovement: {
             readonly id: number;
@@ -1780,6 +1926,99 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Sector"];
+                };
+            };
+        };
+    };
+    v1_stock_entries_list: {
+        parameters: {
+            query?: {
+                /** @description Um número de página dentro do conjunto de resultados paginado. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedStockEntryList"];
+                };
+            };
+        };
+    };
+    v1_stock_entries_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockEntryCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockEntryCreate"];
+                };
+            };
+        };
+    };
+    v1_stock_entries_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Um valor inteiro único que identifica este Entrada de estoque. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockEntry"];
+                };
+            };
+        };
+    };
+    v1_stock_entries_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Um valor inteiro único que identifica este Entrada de estoque. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedStockEntryHeaderUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockEntryHeaderUpdate"];
                 };
             };
         };
