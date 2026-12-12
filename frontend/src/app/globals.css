@@ -46,7 +46,12 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  /* Cores da tela de login */
+  --color-brand: #267d44;
+  --color-brand-dark: #164a2a;
+  --color-brand-accent: #101C8C;
 }
+
 
 :root {
   --background: oklch(1 0 0);
