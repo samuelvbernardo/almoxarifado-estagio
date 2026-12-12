@@ -13,6 +13,7 @@ import {
   Package,
   PackageCheck,
   Settings,
+  SlidersHorizontal,
   Truck,
   Warehouse,
 } from "lucide-react";
@@ -58,7 +59,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <div className="flex-1 px-3 py-4">
           {[
             { label: "Cadastros", items: MENU.slice(1, 5) },
-            { label: "Estoque", items: [{ href: "/estoque", label: "Consulta de Saldo", icon: PackageCheck, profiles: ["ADMIN", "STOREKEEPER"] }, { href: "/entradas", label: "Entrada de Material", icon: ArrowUpRight, profiles: ["ADMIN", "STOREKEEPER"] }, { href: "/saidas", label: "Saída para Setor", icon: FileText, profiles: ["ADMIN", "STOREKEEPER"] }] },
+            { label: "Estoque", items: [{ href: "/estoque", label: "Consulta de Saldo", icon: PackageCheck, profiles: ["ADMIN", "STOREKEEPER"] }, { href: "/entradas", label: "Entrada de Material", icon: ArrowUpRight, profiles: ["ADMIN", "STOREKEEPER"] }, { href: "/saidas", label: "Saída para Setor", icon: FileText, profiles: ["ADMIN", "STOREKEEPER"] }, { href: "/ajustes", label: "Ajuste de Estoque", icon: SlidersHorizontal, profiles: ["ADMIN", "STOREKEEPER"] }] },
             { label: "Relatórios", items: [{ href: "/relatorios", label: "Consumo por Setor", icon: FileText, profiles: ["ADMIN", "STOREKEEPER"] }] },
             { label: "Conta", items: [{ href: "/trocar-senha", label: "Trocar senha", icon: Settings, profiles: ["ADMIN", "STOREKEEPER"] }] },
           ].map((group) => (
