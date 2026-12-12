@@ -7,7 +7,7 @@ for (const user of [ADMIN, STOREKEEPER]) {
     await page.goto("/login");
 
     await page.getByLabel("E-mail").fill(user.email);
-    await page.getByLabel("Senha").fill(PASSWORD);
+    await page.getByLabel("Senha", { exact: true }).fill(PASSWORD);
     await page.getByRole("button", { name: "Entrar" }).click();
 
     // Aguarda o redirecionamento para a página inicial.

@@ -7,7 +7,7 @@ import { PASSWORD, STOREKEEPER } from "./users";
 test("entra, mostra quem está logado e sai", async ({ page }) => {
   await page.goto("/login");
   await page.getByLabel("E-mail").fill(STOREKEEPER.email);
-  await page.getByLabel("Senha").fill(PASSWORD);
+  await page.getByLabel("Senha", { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "Entrar" }).click();
 
   await expect(page).toHaveURL("/");
@@ -31,7 +31,7 @@ test("senha errada mostra o aviso e não entra", async ({ page }) => {
   await page.goto("/login");
   // E-mail novo a cada execução: 5 senhas erradas seguidas bloqueiam o e-mail por 15 minutos (RNF10).
   await page.getByLabel("E-mail").fill(`errado-${Date.now()}@dev.local`);
-  await page.getByLabel("Senha").fill("senha-errada");
+  await page.getByLabel("Senha", { exact: true }).fill("senha-errada");
   await page.getByRole("button", { name: "Entrar" }).click();
 
   await expect(page.getByText("E-mail ou senha incorretos.")).toBeVisible();
