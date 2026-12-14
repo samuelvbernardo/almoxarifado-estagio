@@ -1,8 +1,8 @@
-
-from django.db import models
-from django.db.models import Q
-from django.utils.translation import gettext_lazy as _
+from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.db import models
+from django.db.models import F, Q
+from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import BaseModel
 from apps.materials.models import Materials
@@ -32,15 +32,42 @@ class StockEntry(BaseModel):
     class Meta:
         verbose_name = _("Entrada de estoque")
         verbose_name_plural = _("Entradas de estoque")
+        ordering = ["-arrival_date", "-pk"]
         constraints = [
             models.UniqueConstraint(
                 fields=["supplier", "invoice_series", "invoice_number"],
                 name="stock_entry_invoice_unique",
             ),
+            models.CheckConstraint(
+                condition=Q(issue_date__lte=F("arrival_date")),
+                name="stock_entry_issue_lte_arrival",
+            ),
         ]
 
     def __str__(self):
         return f"{self.invoice_series}/{self.invoice_number}"
+
+
+class StockEntryHeaderAudit(models.Model):
+    entry = models.ForeignKey(
+        StockEntry,
+        on_delete=models.CASCADE,
+        related_name="header_audits",
+        verbose_name=_("Entrada de estoque"),
+    )
+    changed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="+",
+        verbose_name=_("Alterado por"),
+    )
+    changed_at = models.DateTimeField(_("Alterado em"), auto_now_add=True)
+    changes = models.JSONField(_("Alterações"), default=dict)
+
+    class Meta:
+        verbose_name = _("Auditoria de cabeçalho de entrada")
+        verbose_name_plural = _("Auditorias de cabeçalho de entrada")
+        ordering = ["-changed_at", "-pk"]
 
 
 class StockExit(BaseModel):
@@ -58,17 +85,17 @@ class StockExit(BaseModel):
     def __str__(self):
         return f"Saída para {self.sector.name}"
 
+
 class StockMovementQuerySet(models.QuerySet):
     def delete(self):
         raise ValidationError(
             "Movimentações registradas não podem ser excluídas."
         )
 
+
 class StockMovement(BaseModel):
-   
-    
     objects = StockMovementQuerySet.as_manager()
-      
+
     material = models.ForeignKey(
         Materials,
         on_delete=models.PROTECT,
@@ -190,6 +217,3 @@ class StockMovement(BaseModel):
         raise ValidationError(
             "Movimentações registradas não podem ser excluídas."
         )
-
-
-

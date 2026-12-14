@@ -62,6 +62,11 @@
       "key": "almoxUserEmail",
       "value": "",
       "description": "Preenchida por Usuários › Cadastrar"
+    },
+    {
+      "key": "almoxStockEntryId",
+      "value": "",
+      "description": "Preenchida por Entradas de material > Cadastrar"
     }
   ],
   "item": [
@@ -1197,6 +1202,163 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"saiu\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Entradas de material",
+      "description": "Registro e consulta de entradas de material (RF07).",
+      "item": [
+        {
+          "name": "Listar",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/stock-entries/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stock-entries",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"listou\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cadastrar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/stock-entries/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stock-entries",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"supplier\": 1,\n  \"invoice_series\": \"1\",\n  \"invoice_number\": \"{{$timestamp}}\",\n  \"issue_date\": \"2026-12-07\",\n  \"entry_date\": \"2026-12-07\",\n  \"items\": [\n    {\n      \"material\": 1,\n      \"quantity\": \"10\",\n      \"unit_price\": \"15.50\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"cadastrou\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201 && pm.response.json().id) { pm.collectionVariables.set(\"almoxStockEntryId\", pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detalhar",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/stock-entries/{{almoxStockEntryId}}/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stock-entries",
+                "{{almoxStockEntryId}}",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"achou\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Corrigir cabeçalho (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/stock-entries/{{almoxStockEntryId}}/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stock-entries",
+                "{{almoxStockEntryId}}",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"invoice_series\": \"2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"atualizou\", () => pm.response.to.have.status(200));"
                 ]
               }
             }
