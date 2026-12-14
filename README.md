@@ -397,6 +397,7 @@ Projeto desenvolvido por estudantes durante o estágio, com o objetivo de modern
 | Luiz Otavio Gomes Da Silva |  Back-end |
 | Déborah Maria Cunha Alves  |  Back-end |
 | Deyvison Manuel Paulino da Silva  |  Front-end |
+| Jorge Miguel Marques Pereira da Silva| Back-end|
 
 ## Treinamento de Git
 
