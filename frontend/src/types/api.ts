@@ -397,6 +397,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/stock-balance/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Consulta de saldo (RF11): GET /api/v1/stock-balance/ — somente leitura (RN01). */
+        get: operations["v1_stock_balance_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/stock-movements/": {
         parameters: {
             query?: never;
@@ -694,6 +711,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Sector"][];
         };
+        PaginatedStockBalanceList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["StockBalance"][];
+        };
         PaginatedStockMovementList: {
             /** @example 123 */
             count: number;
@@ -854,6 +886,25 @@ export interface components {
         SectorRequest: {
             /** Nome */
             name: string;
+        };
+        /** @description Linha da consulta de saldo (RF11): saldo atual guardado no material (RN01). */
+        StockBalance: {
+            readonly id: number;
+            readonly codigo: string;
+            /** Descrição */
+            readonly descricao: string;
+            readonly categoria: number;
+            readonly categoria_nome: string;
+            readonly unidade: components["schemas"]["UnidadeEnum"];
+            /** Format: decimal */
+            readonly saldo_atual: string;
+            /**
+             * Estoque mínimo
+             * Format: decimal
+             */
+            readonly estoque_minimo: string;
+            /** Localização */
+            readonly localizacao: string;
         };
         StockMovement: {
             readonly id: number;
@@ -1780,6 +1831,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Sector"];
+                };
+            };
+        };
+    };
+    v1_stock_balance_list: {
+        parameters: {
+            query?: {
+                /** @description Filtra pela categoria (id). */
+                categoria?: number;
+                /** @description Um número de página dentro do conjunto de resultados paginado. */
+                page?: number;
+                /** @description Busca por descrição ou código. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedStockBalanceList"];
                 };
             };
         };
