@@ -1130,7 +1130,185 @@
       ]
     },
     {
-      "name": "4. Documentação",
+      "name": "4. Consulta de saldo (RF11)",
+      "description": "Consulta de saldo atual por material (RF11), somente leitura (RN01). Lista paginada (20 por p?gina) com c?digo, descri??o, categoria, unidade e saldo atual. O saldo vem do pr?prio material (`saldo_atual`) e n?o ? recalculado somando movimenta??es (RNF11). Os dois perfis (Administrador e Almoxarife) acessam; sem login a API responde 401 (RNF07).",
+      "item": [
+        {
+          "name": "Listar saldo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/stock-balance/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stock-balance",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Busca por descri??o ou c?digo",
+                  "disabled": true
+                },
+                {
+                  "key": "categoria",
+                  "value": "{{almoxCategoryId}}",
+                  "description": "Filtra pela categoria (id)",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "P?gina",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Lista paginada do saldo atual. Resposta: `{count, next, previous, results}`; cada linha traz `id`, `codigo`, `descricao`, `categoria`, `categoria_nome`, `unidade`, `saldo_atual`, `estoque_minimo` e `localizacao`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"listou\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"paginada\", () => { pm.expect(body).to.have.property(\"results\"); pm.expect(body).to.have.property(\"count\"); });",
+                  "pm.test(\"linhas com os campos da consulta\", () => { if (body.results.length) { const row = body.results[0]; [\"id\", \"codigo\", \"descricao\", \"categoria\", \"categoria_nome\", \"unidade\", \"saldo_atual\", \"estoque_minimo\", \"localizacao\"].forEach((field) => pm.expect(row).to.have.property(field)); } });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buscar por descri??o ou c?digo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/stock-balance/?search=MAT",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stock-balance",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "MAT",
+                  "description": "Aceita parte da descri??o ou o c?digo (MAT-04018, mat-04018 ou 04018)"
+                }
+              ]
+            },
+            "description": "Busca por descri??o (parcial, sem diferenciar mai?sculas) ou por c?digo, com ou sem o prefixo `MAT-`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"listou\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"paginada\", () => pm.expect(pm.response.json()).to.have.property(\"results\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filtrar por categoria",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/stock-balance/?categoria={{almoxCategoryId}}",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stock-balance",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "categoria",
+                  "value": "{{almoxCategoryId}}",
+                  "description": "Id da categoria (preenchido por Categorias > Cadastrar)"
+                }
+              ]
+            },
+            "description": "Filtra o saldo pela categoria. Pode ser combinado com `search`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"listou\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"paginada\", () => pm.expect(pm.response.json()).to.have.property(\"results\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tentativa de alterar saldo (405)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/stock-balance/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stock-balance",
+                ""
+              ]
+            },
+            "description": "A consulta de saldo ? somente leitura (RN01): n?o existe POST, PUT, PATCH nem DELETE.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"saldo_atual\": \"999\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"somente leitura\", () => pm.response.to.have.status(405));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Documentação",
       "description": "O Swagger, com todos os endpoints, fica em {{almoxBaseUrl}}/api/docs/ (abra no navegador).",
       "item": [
         {
@@ -1173,7 +1351,7 @@
       ]
     },
     {
-      "name": "5. Sair",
+      "name": "6. Sair",
       "item": [
         {
           "name": "Sair",
