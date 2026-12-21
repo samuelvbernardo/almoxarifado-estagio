@@ -30,6 +30,16 @@ class StockBalanceSerializer(serializers.ModelSerializer):
 
 
 class StockMovementSerializer(serializers.ModelSerializer):
+    movement_type_display = serializers.CharField(
+        source="get_movement_type_display",
+        read_only=True,
+    )
+    adjustment_reason_display = serializers.CharField(
+        source="get_adjustment_reason_display",
+        read_only=True,
+    )
+    created_by_name = serializers.SerializerMethodField()
+
     class Meta:
         model = StockMovement
         fields = [
@@ -38,18 +48,24 @@ class StockMovementSerializer(serializers.ModelSerializer):
             "entry",
             "exit",
             "movement_type",
+            "movement_type_display",
             "quantity",
             "unit_value",
             "balance_after",
             "average_cost_after",
             "adjustment_reason",
+            "adjustment_reason_display",
             "justification",
             "created_by",
+            "created_by_name",
             "created_at",
             "updated_by",
             "updated_at",
         ]
         read_only_fields = fields
+
+    def get_created_by_name(self, obj) -> str | None:
+        return obj.created_by.name if obj.created_by else None
 
 
 class StockEntryItemInputSerializer(serializers.Serializer):

@@ -67,6 +67,11 @@
       "key": "almoxStockEntryId",
       "value": "",
       "description": "Preenchida por Entradas de material > Cadastrar"
+    },
+    {
+      "key": "almoxMaterialId",
+      "value": "1",
+      "description": "Id de um material com movimentações (ajuste para um material existente)"
     }
   ],
   "item": [
@@ -1537,6 +1542,191 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"atualizou\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Histórico de movimentações (RF12)",
+      "description": "Consulta do histórico de movimentações de um material por período (RF12), somente leitura. Filtra por `material` (id) e pelas datas `data_inicio` e `data_fim` (AAAA-MM-DD, inclusivas), usando a data e hora do lançamento gravadas pelo sistema (RN12). A resposta é paginada (20 por página) e traz data e hora, tipo em texto, quantidade, valor unitário, saldo e custo médio após a movimentação, quem registrou e, nos ajustes, motivo e justificativa. Os dois perfis (Administrador e Almoxarife) acessam; sem login a API responde 401 (RNF07).",
+      "item": [
+        {
+          "name": "Consultar histórico por material e período",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/stock-movements/?material={{almoxMaterialId}}&data_inicio=2026-01-01&data_fim=2026-12-31",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stock-movements",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "material",
+                  "value": "{{almoxMaterialId}}",
+                  "description": "Id do material"
+                },
+                {
+                  "key": "data_inicio",
+                  "value": "2026-01-01",
+                  "description": "Data inicial (AAAA-MM-DD), inclusiva"
+                },
+                {
+                  "key": "data_fim",
+                  "value": "2026-12-31",
+                  "description": "Data final (AAAA-MM-DD), inclusiva"
+                }
+              ]
+            },
+            "description": "Lista o histórico do material no período. Resposta: `{count, next, previous, results}`; cada linha traz `id`, `material`, `entry`, `exit`, `movement_type`, `movement_type_display`, `quantity`, `unit_value`, `balance_after`, `average_cost_after`, `adjustment_reason`, `adjustment_reason_display`, `justification`, `created_by`, `created_by_name`, `created_at`, `updated_by` e `updated_at`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"listou\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"paginada\", () => { pm.expect(body).to.have.property(\"results\"); pm.expect(body).to.have.property(\"count\"); });",
+                  "pm.test(\"campos do histórico\", () => { if (body.results.length) { const row = body.results[0]; [\"id\", \"material\", \"movement_type\", \"movement_type_display\", \"quantity\", \"unit_value\", \"balance_after\", \"average_cost_after\", \"adjustment_reason\", \"adjustment_reason_display\", \"justification\", \"created_by\", \"created_by_name\", \"created_at\"].forEach((field) => pm.expect(row).to.have.property(field)); } });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Período inválido (exemplo de erro)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/stock-movements/?material={{almoxMaterialId}}&data_inicio=2026-12-31&data_fim=2026-01-01",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stock-movements",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "material",
+                  "value": "{{almoxMaterialId}}",
+                  "description": "Id do material"
+                },
+                {
+                  "key": "data_inicio",
+                  "value": "2026-12-31",
+                  "description": "Data inicial depois da final"
+                },
+                {
+                  "key": "data_fim",
+                  "value": "2026-01-01",
+                  "description": "Data final antes da inicial"
+                }
+              ]
+            },
+            "description": "A data final precisa ser igual ou posterior à data inicial."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"recusou o período\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"formato único de erro\", () => { const body = pm.response.json(); pm.expect(body).to.have.property(\"message\"); pm.expect(body.fields).to.have.property(\"data_fim\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Material inválido (exemplo de erro)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/stock-movements/?material=abc",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stock-movements",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "material",
+                  "value": "abc",
+                  "description": "Valor que não é um id numérico"
+                }
+              ]
+            },
+            "description": "O parâmetro `material` precisa ser um id numérico."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"recusou o material\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"formato único de erro\", () => { const body = pm.response.json(); pm.expect(body).to.have.property(\"message\"); pm.expect(body.fields).to.have.property(\"material\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tentativa de alterar histórico (405)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/stock-movements/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stock-movements",
+                ""
+              ]
+            },
+            "description": "O histórico é somente leitura (RN03): movimentações não podem ser criadas, editadas nem apagadas por esta rota.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"quantity\": \"1\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"somente leitura\", () => pm.response.to.have.status(405));"
                 ]
               }
             }
