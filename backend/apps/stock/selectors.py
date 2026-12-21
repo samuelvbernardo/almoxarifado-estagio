@@ -5,10 +5,13 @@ Aqui só se lê: o saldo fica no material e só muda pelo núcleo em services.py
 """
 
 import re
+from datetime import date, datetime, time, timedelta
 
 from django.db.models import Q, QuerySet
+from django.utils import timezone
 
 from apps.materials.models import Materials
+from apps.stock.models import StockMovement
 
 # Aceita "MAT-04018", "mat-04018" ou só "04018".
 CODE_PATTERN = re.compile(r"^(?:MAT-?)?(\d+)$", re.IGNORECASE)
@@ -45,5 +48,45 @@ def list_stock_balance(*, search: str = "", category_id: int | None = None) -> Q
         if match:
             condition |= Q(pk=int(match.group(1)))
         queryset = queryset.filter(condition)
+
+    return queryset
+
+
+def list_stock_movement_history(
+    *,
+    material_id: int | None = None,
+    start_date: date | None = None,
+    end_date: date | None = None,
+) -> QuerySet:
+    """Lista as movimentações de um material no período (RF12, RN12).
+
+    O período usa `created_at`, a data e hora do lançamento gravadas pelo sistema, e não
+    as datas da nota fiscal. As datas inicial e final são inclusivas no fuso local
+    (America/Sao_Paulo); a data final vira um limite exclusivo no dia seguinte para não
+    perder lançamentos do último dia.
+    """
+    queryset = (
+        StockMovement.objects.select_related(
+            "material",
+            "entry",
+            "exit",
+            "created_by",
+            "updated_by",
+        )
+        .order_by("-created_at", "-pk")
+    )
+
+    if material_id is not None:
+        queryset = queryset.filter(material_id=material_id)
+
+    if start_date is not None:
+        start = timezone.make_aware(datetime.combine(start_date, time.min))
+        queryset = queryset.filter(created_at__gte=start)
+
+    if end_date is not None:
+        end_exclusive = timezone.make_aware(
+            datetime.combine(end_date + timedelta(days=1), time.min)
+        )
+        queryset = queryset.filter(created_at__lt=end_exclusive)
 
     return queryset

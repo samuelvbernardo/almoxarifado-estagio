@@ -1061,6 +1061,7 @@ export interface components {
             readonly exit: number | null;
             /** Tipo de movimentação */
             readonly movement_type: components["schemas"]["MovementTypeEnum"];
+            readonly movement_type_display: string;
             /**
              * Quantidade
              * Format: decimal
@@ -1083,10 +1084,12 @@ export interface components {
             readonly average_cost_after: string;
             /** Motivo do ajuste */
             readonly adjustment_reason: (components["schemas"]["AdjustmentReasonEnum"] | components["schemas"]["NullEnum"]) | null;
+            readonly adjustment_reason_display: string;
             /** Justificativa */
             readonly justification: string;
             /** Criado por */
             readonly created_by: number | null;
+            readonly created_by_name: string | null;
             /**
              * Criado em
              * Format: date-time
@@ -2103,6 +2106,12 @@ export interface operations {
     v1_stock_movements_list: {
         parameters: {
             query?: {
+                /** @description Data final do período (AAAA-MM-DD), inclusiva. */
+                data_fim?: string;
+                /** @description Data inicial do período (AAAA-MM-DD), inclusiva. */
+                data_inicio?: string;
+                /** @description Filtra pelo material (id). */
+                material?: number;
                 /** @description Um número de página dentro do conjunto de resultados paginado. */
                 page?: number;
             };
