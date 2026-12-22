@@ -11,13 +11,18 @@ from rest_framework.viewsets import ReadOnlyModelViewSet
 
 from apps.core.permissions import HasProfile
 from apps.stock.models import StockEntry, StockMovement
-from apps.stock.selectors import list_stock_balance, list_stock_movement_history
+from apps.stock.selectors import (
+    list_stock_balance,
+    list_stock_below_minimum,
+    list_stock_movement_history,
+)
 from apps.stock.services import register_stock_entry, update_stock_entry_header
 from apps.users.enums import Profile
 
 from .serializers import (
     StockBalanceSerializer,
     StockEntryCreateSerializer,
+    StockMinimumSerializer,
     StockEntryHeaderUpdateSerializer,
     StockEntrySerializer,
     StockMovementSerializer,
@@ -145,6 +150,25 @@ class StockBalanceViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
                 description="Filtra pela categoria (id).",
             ),
         ],
+    )
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
+
+class StockMinimumViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
+    """Materiais abaixo do estoque mínimo (RF13): GET /api/v1/stock-minimum/ — somente leitura."""
+
+    serializer_class = StockMinimumSerializer
+    permission_classes = [HasProfile(Profile.ADMIN, Profile.STOREKEEPER)]
+
+    def get_queryset(self):
+        return list_stock_below_minimum()
+
+    @extend_schema(
+        description=(
+            "Lista os materiais ativos com saldo atual abaixo do estoque mínimo, com o "
+            "status em texto (RNF02). Somente leitura."
+        ),
     )
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)

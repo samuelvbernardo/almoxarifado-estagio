@@ -1,5 +1,6 @@
 """Serializers da API v1. Exemplo a seguir: apps/materials/api/v1/serializers.py."""
 
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from apps.materials.models import Materials
@@ -27,6 +28,19 @@ class StockBalanceSerializer(serializers.ModelSerializer):
             "localizacao",
         ]
         read_only_fields = fields
+
+
+class StockMinimumSerializer(StockBalanceSerializer):
+    """Linha da lista de estoque mínimo (RF13): saldo abaixo do mínimo em texto (RNF02)."""
+
+    status_display = serializers.SerializerMethodField()
+
+    class Meta(StockBalanceSerializer.Meta):
+        fields = StockBalanceSerializer.Meta.fields + ["status_display"]
+        read_only_fields = fields
+
+    def get_status_display(self, obj) -> str:
+        return _("Abaixo do estoque mínimo")
 
 
 class StockMovementSerializer(serializers.ModelSerializer):
