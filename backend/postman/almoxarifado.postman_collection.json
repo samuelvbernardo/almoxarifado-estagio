@@ -1733,6 +1733,95 @@
           ]
         }
       ]
+    },
+    {
+      "name": "8. Estoque mínimo (RF13)",
+      "description": "Materiais ativos com saldo atual abaixo do estoque mínimo (RF13), somente leitura. A resposta é paginada (20 por página) e traz código, descrição, categoria, unidade, localização, saldo atual, estoque mínimo e o status em texto \"Abaixo do estoque mínimo\" (RNF02). O saldo vem do próprio material (RN01), sem somar movimentações, para manter a consulta rápida mesmo com 5.000 materiais e 100.000 movimentações (RNF11). Os dois perfis (Administrador e Almoxarife) acessam; sem login a API responde 401 (RNF07).",
+      "item": [
+        {
+          "name": "Listar materiais abaixo do estoque mínimo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/stock-minimum/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stock-minimum",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Página",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Lista paginada dos materiais ativos abaixo do estoque mínimo. Resposta: `{count, next, previous, results}`; cada linha traz `id`, `codigo`, `descricao`, `categoria`, `categoria_nome`, `unidade`, `localizacao`, `saldo_atual`, `estoque_minimo` e `status_display`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"listou\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"paginada\", () => { pm.expect(body).to.have.property(\"results\"); pm.expect(body).to.have.property(\"count\"); });",
+                  "pm.test(\"campos do estoque mínimo\", () => { if (body.results.length) { const row = body.results[0]; [\"id\", \"codigo\", \"descricao\", \"categoria\", \"categoria_nome\", \"unidade\", \"localizacao\", \"saldo_atual\", \"estoque_minimo\", \"status_display\"].forEach((field) => pm.expect(row).to.have.property(field)); pm.expect(row.status_display).to.eql(\"Abaixo do estoque mínimo\"); } });",
+                  "pm.test(\"todos abaixo do mínimo\", () => { body.results.forEach((row) => { pm.expect(parseFloat(row.saldo_atual)).to.be.below(parseFloat(row.estoque_minimo)); }); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tentativa de alterar lista (405)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{almoxBaseUrl}}/api/v1/stock-minimum/",
+              "host": [
+                "{{almoxBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stock-minimum",
+                ""
+              ]
+            },
+            "description": "A lista de estoque mínimo é somente leitura: não existe POST, PUT, PATCH nem DELETE.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"saldo_atual\": \"999\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"somente leitura\", () => pm.response.to.have.status(405));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

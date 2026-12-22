@@ -7,7 +7,7 @@ Aqui só se lê: o saldo fica no material e só muda pelo núcleo em services.py
 import re
 from datetime import date, datetime, time, timedelta
 
-from django.db.models import Q, QuerySet
+from django.db.models import F, Q, QuerySet
 from django.utils import timezone
 
 from apps.materials.models import Materials
@@ -50,6 +50,30 @@ def list_stock_balance(*, search: str = "", category_id: int | None = None) -> Q
         queryset = queryset.filter(condition)
 
     return queryset
+
+
+def list_stock_below_minimum() -> QuerySet:
+    """Lista os materiais ativos com saldo abaixo do estoque mínimo (RF13).
+
+    Usa o `saldo_atual` guardado no próprio material (RN01), sem somar movimentações, e o
+    manager padrão já esconde os materiais inativos (RN05). Ordena por pk, a mesma ordem de
+    `codigo` (MAT-00001, MAT-00002...).
+    """
+    return (
+        Materials.objects.select_related("categoria")
+        .only(
+            "id",
+            "descricao",
+            "unidade",
+            "saldo_atual",
+            "estoque_minimo",
+            "localizacao",
+            "categoria__id",
+            "categoria__name",
+        )
+        .filter(saldo_atual__lt=F("estoque_minimo"))
+        .order_by("pk")
+    )
 
 
 def list_stock_movement_history(
