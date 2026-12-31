@@ -397,6 +397,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/stock-adjustments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Ajustes de estoque (RF10): GET/POST /api/v1/stock-adjustments/. */
+        get: operations["v1_stock_adjustments_list"];
+        put?: never;
+        /** @description Ajustes de estoque (RF10): GET/POST /api/v1/stock-adjustments/. */
+        post: operations["v1_stock_adjustments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-adjustments/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Ajustes de estoque (RF10): GET/POST /api/v1/stock-adjustments/. */
+        get: operations["v1_stock_adjustments_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/stock-balance/": {
         parameters: {
             query?: never;
@@ -706,13 +741,6 @@ export interface components {
             profile: components["schemas"]["ProfileEnum"];
             readonly profile_display: string;
         };
-        /**
-         * @description * `ENTRADA` - Entrada
-         *     * `SAIDA` - Saída
-         *     * `AJUSTE` - Ajuste
-         * @enum {string}
-         */
-        MovementTypeEnum: "ENTRADA" | "SAIDA" | "AJUSTE";
         /** @enum {unknown} */
         NullEnum: null;
         PaginatedCategoryList: {
@@ -975,6 +1003,35 @@ export interface components {
             /** Nome */
             name: string;
         };
+        /** @description Payload para criar ajuste de estoque (RF10): POST /api/v1/stock-adjustments/. */
+        StockAdjustmentCreate: {
+            material: number;
+            /** @default AJUSTE */
+            movement_type: components["schemas"]["StockAdjustmentCreateMovementTypeEnum"];
+            /** Format: decimal */
+            quantity: string;
+            adjustment_reason: components["schemas"]["AdjustmentReasonEnum"];
+            justification: string;
+            /** Format: decimal */
+            unit_value?: string | null;
+        };
+        /**
+         * @description * `AJUSTE` - AJUSTE
+         * @enum {string}
+         */
+        StockAdjustmentCreateMovementTypeEnum: "AJUSTE";
+        /** @description Payload para criar ajuste de estoque (RF10): POST /api/v1/stock-adjustments/. */
+        StockAdjustmentCreateRequest: {
+            material: number;
+            /** @default AJUSTE */
+            movement_type: components["schemas"]["StockAdjustmentCreateMovementTypeEnum"];
+            /** Format: decimal */
+            quantity: string;
+            adjustment_reason: components["schemas"]["AdjustmentReasonEnum"];
+            justification: string;
+            /** Format: decimal */
+            unit_value?: string | null;
+        };
         /** @description Linha da consulta de saldo (RF11): saldo atual guardado no material (RN01). */
         StockBalance: {
             readonly id: number;
@@ -1112,7 +1169,7 @@ export interface components {
             /** Saída */
             readonly exit: number | null;
             /** Tipo de movimentação */
-            readonly movement_type: components["schemas"]["MovementTypeEnum"];
+            readonly movement_type: components["schemas"]["StockMovementMovementTypeEnum"];
             readonly movement_type_display: string;
             /**
              * Quantidade
@@ -1155,6 +1212,13 @@ export interface components {
              */
             readonly updated_at: string;
         };
+        /**
+         * @description * `ENTRADA` - Entrada
+         *     * `SAIDA` - Saída
+         *     * `AJUSTE` - Ajuste
+         * @enum {string}
+         */
+        StockMovementMovementTypeEnum: "ENTRADA" | "SAIDA" | "AJUSTE";
         /**
          * @description Serializer de cadastro: a checagem de "já existe" também considera os inativos,
          *     e texto não diferencia maiúsculas ("Limpeza" repete "limpeza").
@@ -2032,6 +2096,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Sector"];
+                };
+            };
+        };
+    };
+    v1_stock_adjustments_list: {
+        parameters: {
+            query?: {
+                /** @description Um número de página dentro do conjunto de resultados paginado. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedStockMovementList"];
+                };
+            };
+        };
+    };
+    v1_stock_adjustments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockAdjustmentCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockAdjustmentCreate"];
+                };
+            };
+        };
+    };
+    v1_stock_adjustments_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Um valor inteiro único que identifica este Movimentação de estoque. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockMovement"];
                 };
             };
         };
