@@ -10,21 +10,27 @@ from rest_framework.response import Response
 from rest_framework.viewsets import ReadOnlyModelViewSet
 
 from apps.core.permissions import HasProfile
+from apps.stock.enums import MovementType
 from apps.stock.models import StockEntry, StockMovement
 from apps.stock.selectors import (
     list_stock_balance,
     list_stock_below_minimum,
     list_stock_movement_history,
 )
-from apps.stock.services import register_stock_entry, update_stock_entry_header
+from apps.stock.services import (
+    register_movement,
+    register_stock_entry,
+    update_stock_entry_header,
+)
 from apps.users.enums import Profile
 
 from .serializers import (
+    StockAdjustmentCreateSerializer,
     StockBalanceSerializer,
     StockEntryCreateSerializer,
-    StockMinimumSerializer,
     StockEntryHeaderUpdateSerializer,
     StockEntrySerializer,
+    StockMinimumSerializer,
     StockMovementSerializer,
 )
 
@@ -229,3 +235,43 @@ class StockEntryViewSet(viewsets.ModelViewSet):
 
     def destroy(self, request, *args, **kwargs):
         raise MethodNotAllowed("DELETE", detail="Entradas e itens de material não podem ser excluídos.")
+
+
+class StockAdjustmentViewSet(
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.CreateModelMixin,
+    viewsets.GenericViewSet,
+):
+    """Ajustes de estoque (RF10): GET/POST /api/v1/stock-adjustments/."""
+
+    queryset = (
+        StockMovement.objects.filter(movement_type=MovementType.AJUSTE)
+        .select_related("material", "created_by", "updated_by")
+        .order_by("-created_at", "-pk")
+    )
+    serializer_class = StockMovementSerializer
+    permission_classes = [HasProfile(Profile.ADMIN, Profile.STOREKEEPER)]
+    http_method_names = ["get", "post", "head", "options"]
+
+    def get_serializer_class(self):
+        if self.action == "create":
+            return StockAdjustmentCreateSerializer
+        return StockMovementSerializer
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        movement = register_movement(
+            material_id=serializer.validated_data["material"],
+            movement_type=serializer.validated_data.get(
+                "movement_type", MovementType.AJUSTE
+            ),
+            quantity=serializer.validated_data["quantity"],
+            unit_value=serializer.validated_data.get("unit_value"),
+            adjustment_reason=serializer.validated_data["adjustment_reason"],
+            justification=serializer.validated_data["justification"],
+            user=request.user,
+        )
+        output = StockMovementSerializer(movement, context=self.get_serializer_context())
+        return Response(output.data, status=status.HTTP_201_CREATED)

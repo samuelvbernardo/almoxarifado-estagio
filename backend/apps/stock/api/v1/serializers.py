@@ -4,6 +4,7 @@ from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from apps.materials.models import Materials
+from apps.stock.enums import AdjustmentReason, MovementType
 from apps.stock.models import StockEntry, StockEntryHeaderAudit, StockMovement
 from apps.suppliers.models import Suppliers
 
@@ -136,3 +137,23 @@ class StockEntrySerializer(serializers.ModelSerializer):
             "header_audits",
         ]
         read_only_fields = fields
+
+
+class StockAdjustmentCreateSerializer(serializers.Serializer):
+    """Payload para criar ajuste de estoque (RF10): POST /api/v1/stock-adjustments/."""
+
+    material = serializers.IntegerField()
+    movement_type = serializers.ChoiceField(
+        choices=[MovementType.AJUSTE],
+        default=MovementType.AJUSTE,
+        required=False,
+    )
+    quantity = serializers.DecimalField(max_digits=12, decimal_places=3)
+    adjustment_reason = serializers.ChoiceField(choices=AdjustmentReason.choices)
+    justification = serializers.CharField(min_length=10)
+    unit_value = serializers.DecimalField(
+        max_digits=14,
+        decimal_places=4,
+        required=False,
+        allow_null=True,
+    )

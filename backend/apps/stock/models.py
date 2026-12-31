@@ -2,6 +2,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import F, Q
+from django.db.models.expressions import RawSQL
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import BaseModel
@@ -200,6 +201,22 @@ class StockMovement(BaseModel):
                 ),
                 name="stock_movement_type_consistency",
             ),
+           models.CheckConstraint(
+    condition=(
+        ~Q(movement_type=MovementType.AJUSTE)
+        | (
+            Q(adjustment_reason__isnull=False)
+            & Q(
+                RawSQL(
+                    "CHAR_LENGTH(BTRIM(justification, ' ')) >= %s",
+                    [10],
+                    output_field=models.BooleanField(),
+                )
+            )
+        )
+    ),
+    name="stock_movement_adjustment_justification_min10",
+),
         ]
         indexes = [
             models.Index(
