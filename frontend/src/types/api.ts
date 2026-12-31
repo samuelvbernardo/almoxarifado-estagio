@@ -446,6 +446,23 @@ export interface paths {
         patch: operations["v1_stock_entries_partial_update"];
         trace?: never;
     };
+    "/api/v1/stock-minimum/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Lista os materiais ativos com saldo atual abaixo do estoque mínimo, com o status em texto (RNF02). Somente leitura. */
+        get: operations["v1_stock_minimum_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/stock-movements/": {
         parameters: {
             query?: never;
@@ -773,6 +790,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["StockEntry"][];
         };
+        PaginatedStockMinimumList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["StockMinimum"][];
+        };
         PaginatedStockMovementList: {
             /** @example 123 */
             count: number;
@@ -1052,6 +1084,26 @@ export interface components {
             /** Format: decimal */
             unit_value: string;
         };
+        /** @description Linha da lista de estoque mínimo (RF13): saldo abaixo do mínimo em texto (RNF02). */
+        StockMinimum: {
+            readonly id: number;
+            readonly codigo: string;
+            /** Descrição */
+            readonly descricao: string;
+            readonly categoria: number;
+            readonly categoria_nome: string;
+            readonly unidade: components["schemas"]["UnidadeEnum"];
+            /** Format: decimal */
+            readonly saldo_atual: string;
+            /**
+             * Estoque mínimo
+             * Format: decimal
+             */
+            readonly estoque_minimo: string;
+            /** Localização */
+            readonly localizacao: string;
+            readonly status_display: string;
+        };
         StockMovement: {
             readonly id: number;
             readonly material: number;
@@ -1061,6 +1113,7 @@ export interface components {
             readonly exit: number | null;
             /** Tipo de movimentação */
             readonly movement_type: components["schemas"]["MovementTypeEnum"];
+            readonly movement_type_display: string;
             /**
              * Quantidade
              * Format: decimal
@@ -1083,10 +1136,12 @@ export interface components {
             readonly average_cost_after: string;
             /** Motivo do ajuste */
             readonly adjustment_reason: (components["schemas"]["AdjustmentReasonEnum"] | components["schemas"]["NullEnum"]) | null;
+            readonly adjustment_reason_display: string;
             /** Justificativa */
             readonly justification: string;
             /** Criado por */
             readonly created_by: number | null;
+            readonly created_by_name: string | null;
             /**
              * Criado em
              * Format: date-time
@@ -2100,9 +2155,37 @@ export interface operations {
             };
         };
     };
+    v1_stock_minimum_list: {
+        parameters: {
+            query?: {
+                /** @description Um número de página dentro do conjunto de resultados paginado. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedStockMinimumList"];
+                };
+            };
+        };
+    };
     v1_stock_movements_list: {
         parameters: {
             query?: {
+                /** @description Data final do período (AAAA-MM-DD), inclusiva. */
+                data_fim?: string;
+                /** @description Data inicial do período (AAAA-MM-DD), inclusiva. */
+                data_inicio?: string;
+                /** @description Filtra pelo material (id). */
+                material?: number;
                 /** @description Um número de página dentro do conjunto de resultados paginado. */
                 page?: number;
             };

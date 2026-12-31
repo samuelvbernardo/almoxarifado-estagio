@@ -1,5 +1,6 @@
 """Serializers da API v1. Exemplo a seguir: apps/materials/api/v1/serializers.py."""
 
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from apps.materials.models import Materials
@@ -30,7 +31,30 @@ class StockBalanceSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class StockMinimumSerializer(StockBalanceSerializer):
+    """Linha da lista de estoque mínimo (RF13): saldo abaixo do mínimo em texto (RNF02)."""
+
+    status_display = serializers.SerializerMethodField()
+
+    class Meta(StockBalanceSerializer.Meta):
+        fields = StockBalanceSerializer.Meta.fields + ["status_display"]
+        read_only_fields = fields
+
+    def get_status_display(self, obj) -> str:
+        return _("Abaixo do estoque mínimo")
+
+
 class StockMovementSerializer(serializers.ModelSerializer):
+    movement_type_display = serializers.CharField(
+        source="get_movement_type_display",
+        read_only=True,
+    )
+    adjustment_reason_display = serializers.CharField(
+        source="get_adjustment_reason_display",
+        read_only=True,
+    )
+    created_by_name = serializers.SerializerMethodField()
+
     class Meta:
         model = StockMovement
         fields = [
@@ -39,18 +63,24 @@ class StockMovementSerializer(serializers.ModelSerializer):
             "entry",
             "exit",
             "movement_type",
+            "movement_type_display",
             "quantity",
             "unit_value",
             "balance_after",
             "average_cost_after",
             "adjustment_reason",
+            "adjustment_reason_display",
             "justification",
             "created_by",
+            "created_by_name",
             "created_at",
             "updated_by",
             "updated_at",
         ]
         read_only_fields = fields
+
+    def get_created_by_name(self, obj) -> str | None:
+        return obj.created_by.name if obj.created_by else None
 
 
 class StockEntryItemInputSerializer(serializers.Serializer):

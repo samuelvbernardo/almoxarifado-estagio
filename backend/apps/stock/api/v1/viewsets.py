@@ -1,5 +1,7 @@
 """Viewsets da API v1. Exemplo a seguir: apps/materials/api/v1/viewsets.py."""
 
+from datetime import date
+
 from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import mixins, status, viewsets
@@ -8,14 +10,18 @@ from rest_framework.response import Response
 from rest_framework.viewsets import ReadOnlyModelViewSet
 
 from apps.core.permissions import HasProfile
+from apps.stock.enums import MovementType
 from apps.stock.models import StockEntry, StockMovement
-from apps.stock.selectors import list_stock_balance
+from apps.stock.selectors import (
+    list_stock_balance,
+    list_stock_below_minimum,
+    list_stock_movement_history,
+)
 from apps.stock.services import (
     register_movement,
     register_stock_entry,
     update_stock_entry_header,
 )
-from apps.stock.enums import MovementType
 from apps.users.enums import Profile
 
 from .serializers import (
@@ -24,6 +30,7 @@ from .serializers import (
     StockEntryCreateSerializer,
     StockEntryHeaderUpdateSerializer,
     StockEntrySerializer,
+    StockMinimumSerializer,
     StockMovementSerializer,
 )
 
@@ -41,6 +48,75 @@ class StockMovementViewSet(ReadOnlyModelViewSet):
     )
     serializer_class = StockMovementSerializer
     permission_classes = [HasProfile(Profile.ADMIN, Profile.STOREKEEPER)]
+
+    def get_queryset(self):
+        if self.action != "list":
+            return super().get_queryset()
+
+        material_id = self._parse_int_param("material")
+        start_date = self._parse_date_param("data_inicio")
+        end_date = self._parse_date_param("data_fim")
+
+        if start_date is not None and end_date is not None and start_date > end_date:
+            raise ValidationError(
+                {
+                    "data_fim": [
+                        _("A data final deve ser igual ou posterior à data inicial.")
+                    ]
+                }
+            )
+
+        return list_stock_movement_history(
+            material_id=material_id,
+            start_date=start_date,
+            end_date=end_date,
+        )
+
+    def _parse_int_param(self, name):
+        raw_value = self.request.query_params.get(name)
+        if raw_value in (None, ""):
+            return None
+        try:
+            return int(raw_value)
+        except (TypeError, ValueError):
+            raise ValidationError({name: [_("Informe um material válido.")]})
+
+    def _parse_date_param(self, name):
+        raw_value = self.request.query_params.get(name)
+        if raw_value in (None, ""):
+            return None
+        try:
+            return date.fromisoformat(raw_value)
+        except (TypeError, ValueError):
+            label = "data inicial" if name == "data_inicio" else "data final"
+            raise ValidationError(
+                {name: [_("Informe uma %(label)s válida (AAAA-MM-DD).") % {"label": label}]}
+            )
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                "material",
+                int,
+                OpenApiParameter.QUERY,
+                description="Filtra pelo material (id).",
+            ),
+            OpenApiParameter(
+                "data_inicio",
+                str,
+                OpenApiParameter.QUERY,
+                description="Data inicial do período (AAAA-MM-DD), inclusiva.",
+            ),
+            OpenApiParameter(
+                "data_fim",
+                str,
+                OpenApiParameter.QUERY,
+                description="Data final do período (AAAA-MM-DD), inclusiva.",
+            ),
+        ],
+    )
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
 
 
 class StockBalanceViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
@@ -80,6 +156,25 @@ class StockBalanceViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
                 description="Filtra pela categoria (id).",
             ),
         ],
+    )
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
+
+class StockMinimumViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
+    """Materiais abaixo do estoque mínimo (RF13): GET /api/v1/stock-minimum/ — somente leitura."""
+
+    serializer_class = StockMinimumSerializer
+    permission_classes = [HasProfile(Profile.ADMIN, Profile.STOREKEEPER)]
+
+    def get_queryset(self):
+        return list_stock_below_minimum()
+
+    @extend_schema(
+        description=(
+            "Lista os materiais ativos com saldo atual abaixo do estoque mínimo, com o "
+            "status em texto (RNF02). Somente leitura."
+        ),
     )
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
@@ -140,6 +235,7 @@ class StockEntryViewSet(viewsets.ModelViewSet):
 
     def destroy(self, request, *args, **kwargs):
         raise MethodNotAllowed("DELETE", detail="Entradas e itens de material não podem ser excluídos.")
+
 
 class StockAdjustmentViewSet(
     mixins.ListModelMixin,

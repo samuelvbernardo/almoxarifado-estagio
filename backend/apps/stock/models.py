@@ -218,6 +218,12 @@ class StockMovement(BaseModel):
     name="stock_movement_adjustment_justification_min10",
 ),
         ]
+        indexes = [
+            models.Index(
+                fields=["material", "created_at"],
+                name="stock_mov_material_created_idx",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.get_movement_type_display()} - {self.material}"
